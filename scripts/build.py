@@ -125,6 +125,7 @@ APPS = [
     ("Arpente", "https://arpente.app/fr/", "arpente-icon", "Le journal de tes marches et randonnées"),
     ("Porcom", "https://porcom.app/fr/", "porcom-logo", "Un petit journal pour tout ce que tu regardes"),
     ("Reliure", "https://reliure.me/fr/", "reliure-icon-dark", "Le suivi de tes lectures"),
+    ("Dernier Verre", "https://dernierverre.app/fr/", "dernierverre-icon", "Des recettes de cocktails"),
 ]
 
 
