@@ -2,7 +2,8 @@
 """Builds the site: python3 scripts/build.py (standard library only).
 
 Everything that will change at launch is in the settings below. The words are in src/, the look in
-assets/site.css. The pages it writes use relative links, so the site works at a domain's root or in
+assets/site.css. The French words of the lists and of the frame are below, the English ones in
+english.py. The pages it writes use relative links, so the site works at a domain's root or in
 a folder such as wibeset.github.io/training/.
 """
 import hashlib
@@ -11,13 +12,15 @@ import re
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+import english
+
 
 # --- Settings -----------------------------------------------------------------------------------
 NAME = "Trempé"
 BASE_URL = "https://trempeapp.com/"  # With its final slash. A domain also gets a CNAME file.
 APP_STORE_ID = ""  # The number after "id" in the App Store link. Empty: "Préviens-moi à la sortie".
 EMAIL = "hello@wibeset.ca"
-UPDATED = "30 décembre 2026"  # Shown on the privacy page.
+UPDATED = "30 décembre 2026"  # Shown on the privacy page. Its English twin is in english.py.
 # ------------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +28,37 @@ ROOT = Path(__file__).resolve().parent.parent
 APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg>'
 
 ARROW = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
+
+# The words around the pages.
+WORDS = {
+    "lang": "fr-CA",
+    "locale": "fr_CA",
+    "updated": UPDATED,
+    "subject": "Préviens-moi à la sortie de {{name}}",
+    "notify": "Préviens-moi à la sortie",
+    "notify_small": "Préviens-moi",
+    "get": "Télécharger sur l’App Store",
+    "get_small": "Obtenir l’app",
+    "soon": "Bientôt sur l’App Store",
+    "out": "Sur l’App Store",
+    "news": "Crée tes routines de A à Z",
+    "ready": "routines prêtes à lancer",
+    "og_image": "og.png",
+    "og_alt": "Ta routine de A à Z. Ou juste « jambes ».",
+    "breadcrumb": "Fil d’Ariane",
+    "skip": "Aller au contenu",
+    "sections": "Sections",
+    "help": "Aide",
+    "nav": (("toi", "Crinqué ou relax"), ("app", "L’app")),
+    "nav_help": (("routines", "Routines"), ("questions", "Questions")),
+    "home_label": "accueil",
+    "tagline": "Alors, tu as fait quoi aujourd’hui ?",
+    "footer": "Pied de page",
+    "home": "Accueil",
+    "write": "Nous écrire",
+    "makers": "Des mêmes créateurs",
+    "made": 'Fait avec <span role="img" aria-label="amour">♥</span> par <a href="https://wibeset.ca">Wibeset</a>, au Canada.',
+}
 
 PAGES = [
     # source, folder, title, description, breadcrumb
@@ -94,6 +128,17 @@ APPS = [
 ]
 
 
+# Each language: its folder, the name the other one gives it, and its words. English borrows the routines' posters and
+# filters, and the makers' other sites are in English at their root.
+LANGUAGES = [
+    {"folder": "", "code": "fr", "label": "Français", "words": WORDS, "pages": PAGES, "faq": FAQ, "formats": FORMATS, "exercises": EXERCISES,
+     "routines": ROUTINES, "apps": APPS},
+    {"folder": "en/", "code": "en", "label": "English", "words": english.WORDS, "pages": english.PAGES, "faq": english.FAQ, "formats": english.FORMATS,
+     "exercises": english.EXERCISES, "routines": [(slug, *english.ROUTINES[slug], tags) for slug, *_, tags in ROUTINES],
+     "apps": [(name, url.removesuffix("fr/"), icon, words) for name, url, icon, words in APPS]},
+]
+
+
 def versioned(html):
     """Adds a file's fingerprint to its link, so a browser never keeps an old one."""
     def stamp(match):
@@ -102,97 +147,113 @@ def versioned(html):
     return re.sub(r'((?:href|src|poster)="(?:\.\./)*)(assets/(?:site\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
 
 
-def tiles():
+def tiles(up, routines):
     return "\n".join(
-        f'<li class="tile" data-tags="{tags}"><div class="card"><img src="assets/routines/{slug}.jpg" width="720" height="720" alt="" loading="lazy"></div>'
-        f'<h3>{name}</h3><p>{moves}</p><span class="tag">{length}</span></li>' for slug, name, length, moves, tags in ROUTINES)
+        f'<li class="tile" data-tags="{tags}"><div class="card"><img src="{up}assets/routines/{slug}.jpg" width="720" height="720" alt="" loading="lazy"></div>'
+        f'<h3>{name}</h3><p>{moves}</p><span class="tag">{length}</span></li>' for slug, name, length, moves, tags in routines)
 
 
-def formats():
+def formats(up, items):
     return "\n".join(
         f'<li class="format{" on" if i == 0 else ""}"><h3><button type="button" aria-expanded="{"true" if i == 0 else "false"}" aria-controls="f-{slug}">'
         f'<span class="f-name">{name}</span><span class="f-what">{words}</span><span class="f-long">{length}</span></button></h3>'
         f'<div class="f-more" id="f-{slug}"><div><div class="f-in">'
-        f'<video src="assets/formats/{slug}.mp4" poster="assets/formats/{slug}.jpg" width="840" height="560" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'
+        f'<video src="{up}assets/formats/{slug}.mp4" poster="{up}assets/formats/{slug}.jpg" width="840" height="560" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'
         f'<p class="f-say">{words}</p><div class="f-eg"><h4>{session}</h4><ul>'
         + "".join(f"<li>{move}<span>{amount}</span></li>" for move, amount in moves) +
         f'</ul><p>{note}</p></div></div></div></div><i class="f-time" aria-hidden="true"></i></li>'
-        for i, (slug, name, length, words, session, moves, note) in enumerate(FORMATS))
+        for i, (slug, name, length, words, session, moves, note) in enumerate(items))
 
 
-def exercises():
-    items = "".join(f"<li>{name}</li>" for name in EXERCISES)
+def exercises(names):
+    items = "".join(f"<li>{name}</li>" for name in names)
     return f'<div class="belt"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div>'
 
 
-def apps(up):
+def apps(up, sites):
     return "".join(f'<li><a href="{url}"><img src="{up}assets/apps/{icon}.png" width="28" height="28" alt="" loading="lazy">{name}</a></li>'
-                   for name, url, icon, words in APPS)
+                   for name, url, icon, words in sites)
 
 
-def cta(small=False):
+def cta(words, small=False):
     size = " small" if small else ""
     if APP_STORE_ID:
-        label = "Obtenir l’app" if small else "Télécharger sur l’App Store"
+        label = words["get_small" if small else "get"]
         return f'<a class="pill{size}" href="https://apps.apple.com/app/id{APP_STORE_ID}">{"" if small else APPLE}{label}</a>'
-    label = "Préviens-moi" if small else "Préviens-moi à la sortie"
-    return f'<a class="pill{size}" href="mailto:{EMAIL}?subject=Pr%C3%A9viens-moi%20%C3%A0%20la%20sortie%20de%20{quote(NAME)}">{label}{"" if small else ARROW}</a>'
+    label = words["notify_small" if small else "notify"]
+    subject = quote(words["subject"].replace("{{name}}", NAME))
+    return f'<a class="pill{size}" href="mailto:{EMAIL}?subject={subject}">{label}{"" if small else ARROW}</a>'
 
 
-def typography(html):
-    """Non-breaking spaces of French, in the text only: never inside tags, scripts or styles."""
+def typography(html, french=True):
+    """Non-breaking spaces, in the text only: never inside tags, scripts or styles."""
     parts = re.split(r"(<script.*?</script>|<style.*?</style>|<[^>]+>)", html, flags=re.S)
     for i in range(0, len(parts), 2):
-        parts[i] = re.sub(r" ([?!:;»])", "\u00a0\\1", parts[i]).replace("« ", "«\u00a0")
-        parts[i] = re.sub(r"(\d) (?=(?:kg|min|s|h|séances|semaines)\b)", "\\1\u00a0", parts[i])
+        if french:
+            parts[i] = re.sub(r" ([?!:;»])", "\u00a0\\1", parts[i]).replace("« ", "«\u00a0")
+        parts[i] = re.sub(r"(\d) (?=(?:kg|min|s|h|séances|semaines|sessions|weeks)\b)", "\\1\u00a0", parts[i])
     return "".join(parts)
 
 
-def schema():
-    app = {"@type": "MobileApplication", "@id": BASE_URL + "#app", "name": NAME, "description": PAGES[0][3],
-           "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": "fr", "url": BASE_URL,
-           "image": BASE_URL + "assets/og.png", "publisher": {"@id": BASE_URL + "#organization"}}
+def schema(language):
+    code, words, url = language["code"], language["words"], BASE_URL + language["folder"]
+    app = {"@type": "MobileApplication", "@id": BASE_URL + "#app", "name": NAME, "description": language["pages"][0][3],
+           "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": "fr", "url": url,  # The app itself is in French.
+           "image": BASE_URL + "assets/" + words["og_image"], "publisher": {"@id": BASE_URL + "#organization"}}
     if APP_STORE_ID:
         app["installUrl"] = f"https://apps.apple.com/app/id{APP_STORE_ID}"
     return {"@context": "https://schema.org", "@graph": [
         app,
-        {"@type": "FAQPage", "inLanguage": "fr", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+        {"@type": "FAQPage", "inLanguage": code, "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in language["faq"]]},
         {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
     ]}
 
 
-def page(source, folder, title, description, crumb):
-    up = "../" * folder.count("/")
-    home = up or "./"
+def page(language, source, path, title, description, crumb):
+    words, folder = language["words"], language["folder"] + path
+    up = "../" * folder.count("/")  # To the site's root, for the assets.
+    back = "../" * path.count("/")  # To the home page in the same language.
+    home = back or "./"
     url = BASE_URL + folder
-    body = (ROOT / "src" / f"{source}.html").read_text()
+    body = (ROOT / "src" / language["folder"] / f"{source}.html").read_text()
     if crumb:
-        body = (f'<main id="main" class="doc wrap">\n<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{home}">{NAME}</a> '
+        body = (f'<main id="main" class="doc wrap">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
                 f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
-    data = "" if crumb else f'\n  <script type="application/ld+json">{json.dumps(schema(), ensure_ascii=False)}</script>'
+    data = "" if crumb else f'\n  <script type="application/ld+json">{json.dumps(schema(language), ensure_ascii=False)}</script>'
     script = "" if crumb else f'\n  <script src="{up}assets/site.js" defer></script>'
     def links(*items):
         return "".join(f'<a class="chip" href="{home if crumb else ""}#{anchor}">{label}</a>' for anchor, label in items)
 
     mark = (ROOT / "src/name.svg").read_text().strip()  # Drawn, so it fills the width whatever the font does.
-    soon = "Sur l’App Store" if APP_STORE_ID else "Bientôt sur l’App Store"
+    soon = words["out" if APP_STORE_ID else "soon"]
+    # The same page in each language, for the search engines and for the reader.
+    twins = [(other, next(p[1] for p in other["pages"] if p[0] == source)) for other in LANGUAGES]
+    alternates = "".join(f'\n  <link rel="alternate" hreflang="{code}" href="{BASE_URL}{other["folder"]}{twin}">'
+                         for code, other, twin in [(o["code"], o, t) for o, t in twins] + [("x-default", *twins[0])])
+    def switch(short=False):  # The one in the bar shrinks to its code on a phone.
+        def shown(other):
+            return f'<span>{other["label"]}</span><abbr>{other["code"].upper()}</abbr>' if short else other["label"]
+        def kind(other):
+            return f' class="chip lang" aria-label="{other["label"]}"' if short else ""
+        return "".join(f'<a{kind(other)} href="{up + other["folder"] + twin or "./"}" lang="{other["code"]}" hreflang="{other["code"]}">{shown(other)}</a>'
+                       for other, twin in twins if other is not language)
 
-    def foot(path, label):
-        return f'<a href="{up + path or "./"}"{' aria-current="page"' if path == folder else ""}>{label}</a>'
+    def foot(target, label):
+        return f'<a href="{back + target or "./"}"{' aria-current="page"' if target == path else ""}>{label}</a>'
 
     html = f"""<!doctype html>
-<html lang="fr-CA">
+<html lang="{words["lang"]}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{title}</title>
   <meta name="description" content="{description}">
-  <link rel="canonical" href="{url}">
+  <link rel="canonical" href="{url}">{alternates}
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#ffffff">{banner}
-  <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" type="image/png" sizes="32x32" href="{up}assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="{up}assets/favicon-16x16.png">
   <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
@@ -206,53 +267,55 @@ def page(source, folder, title, description, crumb):
   <meta property="og:title" content="{title}">
   <meta property="og:description" content="{description}">
   <meta property="og:url" content="{url}">
-  <meta property="og:locale" content="fr_CA">
-  <meta property="og:image" content="{BASE_URL}assets/og.png">
+  <meta property="og:locale" content="{words["locale"]}">
+  <meta property="og:image" content="{BASE_URL}assets/{words["og_image"]}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Ta routine de A à Z. Ou juste « jambes ».">
+  <meta property="og:image:alt" content="{words["og_alt"]}">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add("js")</script>{data}
 </head>
 <body data-tone="white">
-  <a class="skip" href="#main">Aller au contenu</a>
+  <a class="skip" href="#main">{words["skip"]}</a>
   <header class="top">
-    <nav aria-label="Sections">{links(("toi", "Crinqué ou relax"), ("app", "L’app"))}</nav>
-    <p class="news"><a class="mini" href="{home}" tabindex="-1" aria-hidden="true">{NAME}</a><span class="on">{soon}</span><span>Crée tes routines de A à Z</span><span>{len(ROUTINES)} routines prêtes à lancer</span></p>
-    <nav aria-label="Aide">{links(("routines", "Routines"), ("questions", "Questions"))}{cta(small=True)}</nav>
+    <nav aria-label="{words["sections"]}">{links(*words["nav"])}</nav>
+    <p class="news"><a class="mini" href="{home}" tabindex="-1" aria-hidden="true">{NAME}</a><span class="on">{soon}</span><span>{words["news"]}</span><span>{len(ROUTINES)} {words["ready"]}</span></p>
+    <nav aria-label="{words["help"]}">{links(*words["nav_help"])}{switch(short=True)}{cta(words, small=True)}</nav>
   </header>
-  <a class="mark" href="{home}" aria-label="{NAME}, accueil">{mark}</a>
+  <a class="mark" href="{home}" aria-label="{NAME}, {words["home_label"]}">{mark}</a>
 
 {body}
 
   <footer class="foot" data-tone="gray"><div class="wrap">
     <div class="foot-top">
-      <div><p class="foot-tag">Alors, tu as fait quoi aujourd’hui ?</p>{cta()}</div>
-      <nav aria-label="Pied de page"><h2>{NAME}</h2><ul><li>{foot("", "Accueil")}</li><li>{foot("assistance/", "Assistance")}</li><li>{foot("confidentialite/", "Confidentialité")}</li><li><a href="mailto:{EMAIL}">Nous écrire</a></li></ul></nav>
-      <nav aria-label="Des mêmes créateurs" class="apps"><h2>Des mêmes créateurs</h2><ul>{apps(up)}</ul></nav>
+      <div><p class="foot-tag">{words["tagline"]}</p>{cta(words)}</div>
+      <nav aria-label="{words["footer"]}"><h2>{NAME}</h2><ul><li>{foot("", words["home"])}</li>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"][1:])}<li><a href="mailto:{EMAIL}">{words["write"]}</a></li><li>{switch()}</li></ul></nav>
+      <nav aria-label="{words["makers"]}" class="apps"><h2>{words["makers"]}</h2><ul>{apps(up, language["apps"])}</ul></nav>
     </div>
-    <p class="foot-end">Fait avec <span role="img" aria-label="amour">♥</span> par <a href="https://wibeset.ca">Wibeset</a>, au Canada.</p>
+    <p class="foot-end">{words["made"]}</p>
   </div></footer>{script}
 </body>
 </html>
 """
-    values = {"name": NAME, "email": EMAIL, "subject": quote(NAME), "updated": UPDATED, "up": up, "cta": cta(),
-              "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)}
-    values |= {"tiles": tiles(), "formats": formats(), "exercises": exercises(), "count": str(len(ROUTINES))}
-    html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html)
+    values = {"name": NAME, "email": EMAIL, "subject": quote(NAME), "updated": words["updated"], "up": up, "home": home, "cta": cta(words),
+              "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in language["faq"])}
+    values |= {"tiles": tiles(up, language["routines"]), "formats": formats(up, language["formats"]), "exercises": exercises(language["exercises"]), "count": str(len(ROUTINES))}
+    html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html).replace("{{name}}", NAME)  # The words may hold the name too.
     target = ROOT / folder / "index.html"
-    target.parent.mkdir(exist_ok=True)
-    target.write_text(versioned(typography(html)))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(versioned(typography(html, french=language["code"] == "fr")))
 
 
-for entry in PAGES:
-    page(*entry)
+for language in LANGUAGES:
+    for entry in language["pages"]:
+        page(language, *entry)
+folders = [language["folder"] + entry[1] for language in LANGUAGES for entry in language["pages"]]
 
 # GitHub serves 404.html at any depth: its styles are inside, its links absolute.
 not_found = (ROOT / "src" / "404.html").read_text()
 (ROOT / "404.html").write_text(typography(not_found.replace("{{home}}", urlsplit(BASE_URL).path).replace("{{name}}", NAME)))
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                  + "".join(f"  <url><loc>{BASE_URL}{p[1]}</loc></url>\n" for p in PAGES) + "</urlset>\n")
+                                  + "".join(f"  <url><loc>{BASE_URL}{folder}</loc></url>\n" for folder in folders) + "</urlset>\n")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
 (ROOT / "site.webmanifest").write_text(json.dumps({
     "name": NAME, "short_name": NAME, "start_url": "./", "display": "browser", "theme_color": "#ffffff", "background_color": "#ffffff",
@@ -262,4 +325,4 @@ if host.endswith("github.io"):
     (ROOT / "CNAME").unlink(missing_ok=True)
 else:
     (ROOT / "CNAME").write_text(host + "\n")
-print(f"{len(PAGES)} pages for {BASE_URL}")
+print(f"{len(folders)} pages for {BASE_URL}")

@@ -6,6 +6,8 @@
   <title>Page introuvable : Trempé</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ff4d2e">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
   <style>
     body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; box-sizing: border-box; padding: 24px clamp(20px, 8vw, 120px); background: #ff4d2e; color: #0b0b0c; font: 20px/1.5 "Instrument Sans", "Helvetica Neue", system-ui, sans-serif; }
     @font-face { font-family: "Archivo Black Wide"; src: url("/assets/fonts/archivo-expanded-black-latin.woff2") format("woff2"); }
@@ -18,5 +20,17 @@
   <h1>Repos.</h1>
   <p>Cette page n’existe pas, ou plus.</p>
   <a href="/">Retour à Trempé</a>
+  <script>
+    // GitHub serves this one file for the whole site.
+    if (location.pathname.startsWith("/en/")) {
+      document.documentElement.lang = "en";
+      document.title = "Page not found: Trempé";
+      document.querySelector("h1").textContent = "Rest.";
+      document.querySelector("p").textContent = "This page doesn’t exist, or not anymore.";
+      const back = document.querySelector("a");
+      back.textContent = "Back to Trempé";
+      back.href = "/en/";
+    }
+  </script>
 </body>
 </html>

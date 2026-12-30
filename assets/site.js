@@ -2,6 +2,56 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const calmMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+// The words this file writes, in the page's language.
+const WORDS = {
+  fr: {
+    scenes: [
+      { lines: ["Jambes", "C’est noté"], hot: 1, say: "Une touche, et ta séance est notée." },
+      { lines: ["4 blocs", "21 min"], say: "Ta routine, montée de A à Z." },
+      { lines: ["Tabata", "8 × 20 s"], flood: true, say: "Huit tours, un chrono qui se lit de loin." },
+      { lines: ["Squat", "80 kg"], hot: 1, say: "Les disques à mettre sont déjà calculés." },
+      { lines: ["21 séances", "Décembre"], hot: 0, say: "Ton mois se remplit tout seul." },
+    ],
+    resumeShow: "Reprendre le carrousel", pauseShow: "Mettre le carrousel en pause",
+    warm: ["Échauffement", "6 min"], strength: ["Squat arrière", "5 × 5"], tabata: ["Tabata", "8 tours"],
+    amrap: ["AMRAP", "12 min"], emom: ["EMOM", "10 min"], calm: ["Retour au calme", "6 min"],
+    moveUp: (name) => `Monter ${name}`, remove: (name) => `Retirer ${name}`,
+    total: (minutes, blocks) => `${minutes}\u00a0minutes, ${blocks}\u00a0bloc${blocks > 1 ? "s" : ""}`,
+    noBlock: "Ajoute un premier bloc", noSession: "Rien encore. Le repos compte aussi.", logged: "C’est noté",
+    moves: ["Fentes sautées", "Gainage"],
+    overTurn: "Huit tours sur huit", overLeft: "4 minutes", over: "Terminé", overCount: "Beau travail.",
+    overNext: "Dans l’app, une touche et cette séance est dans ton journal.",
+    turn: (round, rounds) => `Tour ${round} sur ${rounds}`, left: (time) => `${time} restantes`,
+    phases: { ready: "Prépare-toi", work: "Effort", rest: "Repos" },
+    soon: "Dans quelques secondes", thenWork: "Ensuite, 20 s d’effort", lastRound: "Dernier tour",
+    thenRest: (move) => `Ensuite, repos 10 s puis ${move.toLowerCase()}`,
+    pause: "Pause", resume: "Reprendre",
+  },
+  en: {
+    scenes: [
+      { lines: ["Legs", "Logged"], hot: 1, say: "One tap, and your session is logged." },
+      { lines: ["4 blocks", "21 min"], say: "Your routine, built from A to Z." },
+      { lines: ["Tabata", "8 × 20 s"], flood: true, say: "Eight rounds, and a timer you can read from afar." },
+      { lines: ["Squat", "80 kg"], hot: 1, say: "The plates to load are already worked out." },
+      { lines: ["21 sessions", "December"], hot: 0, say: "Your month fills itself in." },
+    ],
+    resumeShow: "Resume the carousel", pauseShow: "Pause the carousel",
+    warm: ["Warm-up", "6 min"], strength: ["Back squat", "5 × 5"], tabata: ["Tabata", "8 rounds"],
+    amrap: ["AMRAP", "12 min"], emom: ["EMOM", "10 min"], calm: ["Cool-down", "6 min"],
+    moveUp: (name) => `Move ${name} up`, remove: (name) => `Remove ${name}`,
+    total: (minutes, blocks) => `${minutes}\u00a0minutes, ${blocks}\u00a0block${blocks > 1 ? "s" : ""}`,
+    noBlock: "Add a first block", noSession: "Nothing yet. Rest counts too.", logged: "Logged",
+    moves: ["Jumping lunges", "Plank"],
+    overTurn: "Eight rounds out of eight", overLeft: "4 minutes", over: "Done", overCount: "Nice work.",
+    overNext: "In the app, one tap and this session is in your journal.",
+    turn: (round, rounds) => `Round ${round} of ${rounds}`, left: (time) => `${time} left`,
+    phases: { ready: "Get ready", work: "Work", rest: "Rest" },
+    soon: "In a few seconds", thenWork: "Next, 20 s of work", lastRound: "Last round",
+    thenRest: (move) => `Next, 10 s rest then ${move.toLowerCase()}`,
+    pause: "Pause", resume: "Resume",
+  },
+}[document.documentElement.lang.slice(0, 2)];
+
 const seenIn = (item, action, options) => new IntersectionObserver((entries) => action(entries.at(-1).isIntersecting), options).observe(item);
 
 // The parts of the page arrive as they are reached, once.
@@ -57,13 +107,7 @@ const seenIn = (item, action, options) => new IntersectionObserver((entries) => 
 const film = { hold() {} };
 {
   const reel = $("#reel"), video = $("#film"), layers = $$(".words"), say = $(".say");
-  const SCENES = [
-    { lines: ["Jambes", "C’est noté"], hot: 1, say: "Une touche, et ta séance est notée." },
-    { lines: ["4 blocs", "21 min"], say: "Ta routine, montée de A à Z." },
-    { lines: ["Tabata", "8 × 20 s"], flood: true, say: "Huit tours, un chrono qui se lit de loin." },
-    { lines: ["Squat", "80 kg"], hot: 1, say: "Les disques à mettre sont déjà calculés." },
-    { lines: ["21 séances", "Décembre"], hot: 0, say: "Ton mois se remplit tout seul." },
-  ];
+  const SCENES = WORDS.scenes;
   const SIZE = 400, CAP = 0.688;
 
   const painter = (canvas, whole) => {
@@ -174,7 +218,7 @@ const film = { hold() {} };
   pause.addEventListener("click", () => {
     const still = pause.getAttribute("aria-pressed") === "false";
     pause.setAttribute("aria-pressed", String(still));
-    pause.setAttribute("aria-label", still ? "Reprendre le carrousel" : "Mettre le carrousel en pause");
+    pause.setAttribute("aria-label", still ? WORDS.resumeShow : WORDS.pauseShow);
     media.classList.toggle("playing", !still);
   });
   seenIn(media, (seen) => media.classList.toggle("playing", seen && pause.getAttribute("aria-pressed") === "false"), { threshold: 0.3 });
@@ -233,12 +277,12 @@ if (!calmMotion.matches) {
 // A routine built block by block, as in the app: add, move up, remove; the length follows.
 {
   const KINDS = {
-    warm: ["Échauffement", "6 min", 6, "#ffffff"],
-    strength: ["Squat arrière", "5 × 5", 5, "#a4a4ab"],
-    tabata: ["Tabata", "8 tours", 4, "#ff4d2e"],
-    amrap: ["AMRAP", "12 min", 12, "#ff9d8a"],
-    emom: ["EMOM", "10 min", 10, "#d3d3d7"],
-    calm: ["Retour au calme", "6 min", 6, "#6c6c74"],
+    warm: [...WORDS.warm, 6, "#ffffff"],
+    strength: [...WORDS.strength, 5, "#a4a4ab"],
+    tabata: [...WORDS.tabata, 4, "#ff4d2e"],
+    amrap: [...WORDS.amrap, 12, "#ff9d8a"],
+    emom: [...WORDS.emom, 10, "#d3d3d7"],
+    calm: [...WORDS.calm, 6, "#6c6c74"],
   };
   const LIMIT = 7;
   const list = $("#blocks"), strip = $(".strip"), total = $("#total"), adders = $$(".add button");
@@ -269,12 +313,12 @@ if (!calmMotion.matches) {
       title.textContent = name;
       side.textContent = detail;
       row.append(title, side,
-        control(`Monter ${name}`, "M12 19V5M6 11l6-6 6 6", () => { [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]]; render(); list.children[i - 1].querySelector("button:not(:disabled)").focus(); }, i === 0),
-        control(`Retirer ${name}`, "m7 7 10 10M17 7 7 17", () => { blocks.splice(i, 1); render(); (list.children[Math.min(i, blocks.length - 1)]?.lastElementChild ?? adders[0]).focus(); }));
+        control(WORDS.moveUp(name), "M12 19V5M6 11l6-6 6 6", () => { [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]]; render(); list.children[i - 1].querySelector("button:not(:disabled)").focus(); }, i === 0),
+        control(WORDS.remove(name), "m7 7 10 10M17 7 7 17", () => { blocks.splice(i, 1); render(); (list.children[Math.min(i, blocks.length - 1)]?.lastElementChild ?? adders[0]).focus(); }));
       return row;
     }));
     const minutes = blocks.reduce((sum, kind) => sum + KINDS[kind][2], 0);
-    total.textContent = blocks.length ? `${minutes}\u00a0minutes, ${blocks.length}\u00a0bloc${blocks.length > 1 ? "s" : ""}` : "Ajoute un premier bloc";
+    total.textContent = blocks.length ? WORDS.total(minutes, blocks.length) : WORDS.noBlock;
     adders.forEach((button) => { button.disabled = blocks.length >= LIMIT; });
     fresh = -1;
   };
@@ -317,7 +361,7 @@ if (!calmMotion.matches) {
   const empty = () => {
     if (today.childElementCount) return;
     const words = document.createElement("p");
-    words.textContent = "Rien encore. Le repos compte aussi.";
+    words.textContent = WORDS.noSession;
     today.append(words);
   };
   $$(".chips button").forEach((chip) => chip.addEventListener("click", () => {
@@ -325,7 +369,7 @@ if (!calmMotion.matches) {
     chip.setAttribute("aria-pressed", String(on));
     if (on) {
       today.querySelector("p")?.remove();
-      const row = $("#today .row")?.cloneNode(true) ?? Object.assign(document.createElement("div"), { className: "row", innerHTML: '<strong></strong><span>C’est noté</span>' });
+      const row = $("#today .row")?.cloneNode(true) ?? Object.assign(document.createElement("div"), { className: "row", innerHTML: `<strong></strong><span>${WORDS.logged}</span>` });
       row.querySelector("strong").textContent = zone;
       today.append(row);
     } else {
@@ -340,7 +384,7 @@ if (!calmMotion.matches) {
 {
   const LEAD = 5, WORK = 20, REST = 10, ROUNDS = 8;
   const TOTAL = LEAD + ROUNDS * (WORK + REST) - REST; // The last effort is the end.
-  const moves = ["Fentes sautées", "Gainage"];
+  const { moves } = WORDS;
   const poster = $("#try"), art = $("#reel"), dialog = $("#timer"), pause = $("#t-pause"), sound = $("#t-sound"), end = $("#t-end");
   const bars = $$("#timer .t-bars i");
   const themeColor = $('meta[name="theme-color"]');
@@ -380,23 +424,23 @@ if (!calmMotion.matches) {
       bar.classList.toggle("now", i === round && (phase === "work" || phase === "ready"));
     });
     if (phase === "over") {
-      write("#t-turn", "Huit tours sur huit");
-      write("#t-left", "4 minutes");
-      write("#t-phase", "Terminé");
-      write("#t-count", "Beau travail.");
+      write("#t-turn", WORDS.overTurn);
+      write("#t-left", WORDS.overLeft);
+      write("#t-phase", WORDS.over);
+      write("#t-count", WORDS.overCount);
       write("#t-move", "");
-      write("#t-next", "Dans l’app, une touche et cette séance est dans ton journal.");
+      write("#t-next", WORDS.overNext);
       pause.hidden = true;
       end.hidden = false;
     } else {
       const total = Math.ceil(TOTAL - Math.max(elapsed, LEAD));
-      write("#t-turn", `Tour ${Math.min(round + 1, ROUNDS)} sur ${ROUNDS}`);
-      write("#t-left", `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")} restantes`);
-      write("#t-phase", { ready: "Prépare-toi", work: "Effort", rest: "Repos" }[phase]);
+      write("#t-turn", WORDS.turn(Math.min(round + 1, ROUNDS), ROUNDS));
+      write("#t-left", WORDS.left(`${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`));
+      write("#t-phase", WORDS.phases[phase]);
       write("#t-count", String(second));
       write("#t-move", phase === "rest" ? next : move);
-      write("#t-next", phase === "ready" ? "Dans quelques secondes" : phase === "rest" ? "Ensuite, 20 s d’effort"
-        : round === ROUNDS - 1 ? "Dernier tour" : `Ensuite, repos 10 s puis ${next.toLowerCase()}`);
+      write("#t-next", phase === "ready" ? WORDS.soon : phase === "rest" ? WORDS.thenWork
+        : round === ROUNDS - 1 ? WORDS.lastRound : WORDS.thenRest(next));
     }
     const key = `${phase}${round}`;
     if (key !== lastPhase) {
@@ -427,7 +471,7 @@ if (!calmMotion.matches) {
   poster.addEventListener("click", () => {
     try { audio ??= new AudioContext(); audio.resume(); } catch { audio = null; }
     pausedAt = null; lastPhase = ""; lastSecond = null;
-    pause.hidden = false; end.hidden = true; pause.textContent = "Pause";
+    pause.hidden = false; end.hidden = true; pause.textContent = WORDS.pause;
     startedAt = Date.now();
     morph(() => { dialog.showModal(); render(); pause.focus({ focusVisible: false }); }, art, dialog);
     document.documentElement.style.overflow = "hidden";
@@ -440,11 +484,11 @@ if (!calmMotion.matches) {
     if (pausedAt === null) {
       pausedAt = Date.now();
       stop();
-      pause.textContent = "Reprendre";
+      pause.textContent = WORDS.resume;
     } else {
       startedAt += Date.now() - pausedAt;
       pausedAt = null;
-      pause.textContent = "Pause";
+      pause.textContent = WORDS.pause;
       run();
       stayAwake();
     }

@@ -46,6 +46,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .arrow { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; opacity: 0.65; transition: translate 0.35s var(--out), opacity 0.35s; }
 .pill:hover .arrow { translate: 5px 0; opacity: 1; }
 .chip, .pill.small, .tabs button, .tag { display: inline-flex; align-items: center; min-height: 28px; padding: 0 13px; border: 0; background: color-mix(in srgb, currentColor 10%, transparent); color: inherit; font-size: 14px; letter-spacing: 0.02em; text-decoration: none; white-space: nowrap; transition: background-color 0.3s ease, color 0.3s ease; }
+.lang abbr { display: none; }
 .pill.small { background: var(--fg); color: var(--bg); }
 .chip:hover, .tabs button:hover { background: color-mix(in srgb, currentColor 22%, transparent); }
 .chip, .pill.small, .tabs button { position: relative; }
@@ -363,7 +364,9 @@ dialog[open] { display: flex; flex-direction: column; align-items: center; }
 }
 @media (max-width: 600px) {
   .top nav:first-child .chip:nth-child(n + 3) { display: none; }
-  .top nav:last-child .chip { display: none; }
+  .top nav:last-child .chip:not(.lang), .lang span { display: none; }
+  .lang abbr { display: inline; }
+  .top .chip, .top .pill.small { padding: 0 9px; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 28px 0; }
   .reel > .pill { padding: 0 20px; font-size: 16px; gap: 10px; }
   .tile { grid-template-columns: 1fr; }
