@@ -6,7 +6,7 @@ languages at launch; its screens here are still the French ones, and the English
 
 ```
 src/                 The words of each page, and the sharing image. The French pages are in src/fr/
-assets/              site.css, site.js, fonts, icons, the film, the routines' photos, screens
+assets/              site.css, site.js, timer.js, fonts, icons, the film, the routines' photos, screens
 scripts/build.py     Writes the pages (Python's standard library only). Its settings are at the top
 scripts/english.py   The English words of the lists, the frame and the titles
 scripts/capture-screens.sh   Captures the app's screens in a simulator of its own
@@ -22,6 +22,8 @@ python3 -m http.server 8000   # http://localhost:8000
 
 A change of words is made twice: `src/home.html` and `src/fr/home.html`, the lists of `english.py` and `build.py`, and
 the two halves of `WORDS` in `site.js`.
+
+`site.css` is written inside each page by the build, so a change of style also needs one.
 
 ## Settings, at the top of scripts/build.py
 
@@ -51,6 +53,8 @@ and one colour: coral, with black, white and gray.
   License, which allows commercial use.
 - **Two cards for two people**: those who build their routines from A to Z, and those who just note « jambes ».
   Each has something to touch, a small routine builder and the quick log. Nothing is stored.
+- **The timers** (`tabata`, `emom`, `amrap` in `src/`) share `assets/timer.js` with the home page. `TIMERS` in `build.py` holds
+  their fields. Their settings live in the page's address, nothing is stored.
 - **« Lancer un vrai Tabata »** starts four minutes which follow the clock, beep, and keep the screen on where
   the browser allows it.
 - The routines come from the app's `RoutineLibrary.swift`: keep `ROUTINES` in `build.py` in step.

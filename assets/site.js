@@ -18,14 +18,6 @@ const WORDS = {
     moveUp: (name) => `Monter ${name}`, remove: (name) => `Retirer ${name}`,
     total: (minutes, blocks) => `${minutes}\u00a0minutes, ${blocks}\u00a0bloc${blocks > 1 ? "s" : ""}`,
     noBlock: "Ajoute un premier bloc", noSession: "Rien encore. Le repos compte aussi.", logged: "C’est noté",
-    moves: ["Fentes sautées", "Gainage"],
-    overTurn: "Huit tours sur huit", overLeft: "4 minutes", over: "Terminé", overCount: "Beau travail.",
-    overNext: "Dans l’app, une touche et cette séance est dans ton journal.",
-    turn: (round, rounds) => `Tour ${round} sur ${rounds}`, left: (time) => `${time} restantes`,
-    phases: { ready: "Prépare-toi", work: "Effort", rest: "Repos" },
-    soon: "Dans quelques secondes", thenWork: "Ensuite, 20 s d’effort", lastRound: "Dernier tour",
-    thenRest: (move) => `Ensuite, repos 10 s puis ${move.toLowerCase()}`,
-    pause: "Pause", resume: "Reprendre",
   },
   en: {
     scenes: [
@@ -41,14 +33,6 @@ const WORDS = {
     moveUp: (name) => `Move ${name} up`, remove: (name) => `Remove ${name}`,
     total: (minutes, blocks) => `${minutes}\u00a0minutes, ${blocks}\u00a0block${blocks > 1 ? "s" : ""}`,
     noBlock: "Add a first block", noSession: "Nothing yet. Rest counts too.", logged: "Logged",
-    moves: ["Jumping lunges", "Plank"],
-    overTurn: "Eight rounds out of eight", overLeft: "4 minutes", over: "Done", overCount: "Nice work.",
-    overNext: "In the app, one tap and this session is in your journal.",
-    turn: (round, rounds) => `Round ${round} of ${rounds}`, left: (time) => `${time} left`,
-    phases: { ready: "Get ready", work: "Work", rest: "Rest" },
-    soon: "In a few seconds", thenWork: "Next, 20 s of work", lastRound: "Last round",
-    thenRest: (move) => `Next, 10 s rest then ${move.toLowerCase()}`,
-    pause: "Pause", resume: "Resume",
   },
 }[document.documentElement.lang.slice(0, 2)];
 
@@ -103,7 +87,6 @@ const seenIn = (item, action, options) => new IntersectionObserver((entries) => 
 
 // The film. Its file holds the picture and, below it at half size, the outline of the person: with both, the page draws
 // the room, then its type, then the person over it. The type changes each time the clip starts again.
-const film = { hold() {} };
 {
   const reel = $("#reel"), video = $("#film"), layers = $$(".words"), say = $(".say");
   const SCENES = WORDS.scenes;
@@ -192,14 +175,21 @@ const film = { hold() {} };
     if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(tick); else requestAnimationFrame(tick);
   };
   const plan = () => {
-    if (seen && !held && !calmMotion.matches) video.play().then(ask, () => {}); // Refused on low power: the still image stays.
+    if (video.src && seen && !held && !calmMotion.matches) video.play().then(ask, () => {}); // Refused on low power: the still image stays.
     else video.pause();
   };
-  film.hold = (now) => { held = now; plan(); };
+  document.addEventListener("timer", (event) => { held = event.detail; plan(); });
   video.addEventListener("loadeddata", draw);
   addEventListener("resize", fit);
   document.fonts.load("900 40px 'Archivo Black Wide'").finally(() => { show(0); draw(); });
   seenIn(reel, (now) => { seen = now; plan(); }, { threshold: 0.15 });
+  // One file, for the size of the window, once the page itself is there. Without movement, the still image is enough.
+  const fetchFilm = () => {
+    if (calmMotion.matches || navigator.connection?.saveData) return;
+    video.src = matchMedia("(max-width: 860px)").matches ? video.dataset.smallSrc : video.dataset.src;
+    plan();
+  };
+  if (document.readyState === "complete") fetchFilm(); else addEventListener("load", fetchFilm, { once: true });
 }
 
 // The app's four screens. The bar that fills up is the clock: when it is full, the next one comes.
@@ -241,6 +231,13 @@ const film = { hold() {} };
     heads[i].addEventListener("click", () => { list.classList.add("chosen"); open(i); });
     item.querySelector(".f-time").addEventListener("animationend", () => open((i + 1) % items.length));
   });
+  // Their still images wait until the list is near.
+  const near = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    clips.forEach((clip) => { clip.poster = clip.dataset.poster; });
+  }, { rootMargin: "800px" });
+  near.observe(list);
   seenIn(list, (now) => { seen = now; list.classList.toggle("playing", now); play(); }, { threshold: 0.25 });
 }
 
@@ -363,134 +360,4 @@ const film = { hold() {} };
       empty();
     }
   }));
-}
-
-// A real Tabata: eight times twenty seconds of effort and ten of rest. Like the app's, it follows
-// the clock and not its own ticks, so a tab left in the background catches up.
-{
-  const LEAD = 5, WORK = 20, REST = 10, ROUNDS = 8;
-  const TOTAL = LEAD + ROUNDS * (WORK + REST) - REST; // The last effort is the end.
-  const { moves } = WORDS;
-  const poster = $("#try"), art = $("#reel"), dialog = $("#timer"), pause = $("#t-pause"), sound = $("#t-sound"), end = $("#t-end");
-  const bars = $$("#timer .t-bars i");
-  const themeColor = $('meta[name="theme-color"]');
-  let startedAt = 0, pausedAt = null, lastSecond = null, lastPhase = "", timer = 0, audio = null, lock = null;
-
-  const write = (id, text) => { const node = $(id); if (node.textContent !== text) node.textContent = text; };
-
-  const beep = (frequency, length = 0.12) => {
-    if (!audio || sound.getAttribute("aria-pressed") !== "true") return;
-    const tone = audio.createOscillator(), volume = audio.createGain();
-    tone.frequency.value = frequency;
-    volume.gain.setValueAtTime(0.25, audio.currentTime);
-    volume.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + length);
-    tone.connect(volume).connect(audio.destination);
-    tone.start();
-    tone.stop(audio.currentTime + length);
-  };
-
-  // Where the session is after so many seconds.
-  const at = (elapsed) => {
-    if (elapsed < LEAD) return { phase: "ready", round: 0, left: LEAD - elapsed, done: 0 };
-    if (elapsed >= TOTAL) return { phase: "over", round: ROUNDS, left: 0, done: 0 };
-    const time = elapsed - LEAD, round = Math.floor(time / (WORK + REST)), inside = time % (WORK + REST);
-    return inside < WORK
-      ? { phase: "work", round, left: WORK - inside, done: inside / WORK }
-      : { phase: "rest", round, left: WORK + REST - inside, done: 1 };
-  };
-
-  const render = () => {
-    const elapsed = ((pausedAt ?? Date.now()) - startedAt) / 1000;
-    const { phase, round, left, done } = at(elapsed);
-    const second = Math.ceil(left);
-    const move = moves[round % moves.length], next = moves[(round + 1) % moves.length];
-    dialog.className = { ready: "effort", work: "effort", rest: "calm", over: "effort over" }[phase];
-    bars.forEach((bar, i) => {
-      bar.style.setProperty("--done", i < round || phase === "over" ? 1 : i === round ? done : 0);
-      bar.classList.toggle("now", i === round && (phase === "work" || phase === "ready"));
-    });
-    if (phase === "over") {
-      write("#t-turn", WORDS.overTurn);
-      write("#t-left", WORDS.overLeft);
-      write("#t-phase", WORDS.over);
-      write("#t-count", WORDS.overCount);
-      write("#t-move", "");
-      write("#t-next", WORDS.overNext);
-      pause.hidden = true;
-      end.hidden = false;
-    } else {
-      const total = Math.ceil(TOTAL - Math.max(elapsed, LEAD));
-      write("#t-turn", WORDS.turn(Math.min(round + 1, ROUNDS), ROUNDS));
-      write("#t-left", WORDS.left(`${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`));
-      write("#t-phase", WORDS.phases[phase]);
-      write("#t-count", String(second));
-      write("#t-move", phase === "rest" ? next : move);
-      write("#t-next", phase === "ready" ? WORDS.soon : phase === "rest" ? WORDS.thenWork
-        : round === ROUNDS - 1 ? WORDS.lastRound : WORDS.thenRest(next));
-    }
-    const key = `${phase}${round}`;
-    if (key !== lastPhase) {
-      if (lastPhase) beep(phase === "work" ? 880 : 440, 0.5);
-      lastPhase = key;
-      themeColor.content = { rest: "#0b0b0c", over: "#ffffff" }[phase] ?? "#ff4d2e";
-      if (phase === "over") stop();
-    } else if (second !== lastSecond && second <= 3 && pausedAt === null) beep(660);
-    lastSecond = second;
-  };
-
-  const run = () => { clearInterval(timer); timer = setInterval(render, 100); };
-  // Keeps the screen on, where the browser allows it.
-  const stayAwake = async () => { try { lock = await navigator.wakeLock?.request("screen"); } catch { lock = null; } };
-  const stop = () => { clearInterval(timer); lock?.release().catch(() => {}); lock = null; };
-
-  const morph = (change, from, to) => {
-    if (!document.startViewTransition || calmMotion.matches) return change();
-    from.style.viewTransitionName = "poster";
-    const transition = document.startViewTransition(() => {
-      from.style.viewTransitionName = "";
-      to.style.viewTransitionName = "poster";
-      change();
-    });
-    transition.finished.finally(() => { to.style.viewTransitionName = ""; });
-  };
-
-  poster.addEventListener("click", () => {
-    try { audio ??= new AudioContext(); audio.resume(); } catch { audio = null; }
-    pausedAt = null; lastPhase = ""; lastSecond = null;
-    pause.hidden = false; end.hidden = true; pause.textContent = WORDS.pause;
-    startedAt = Date.now();
-    morph(() => { dialog.showModal(); render(); pause.focus({ focusVisible: false }); }, art, dialog);
-    document.documentElement.style.overflow = "hidden";
-    film.hold(true);
-    run();
-    stayAwake();
-  });
-
-  pause.addEventListener("click", () => {
-    if (pausedAt === null) {
-      pausedAt = Date.now();
-      stop();
-      pause.textContent = WORDS.resume;
-    } else {
-      startedAt += Date.now() - pausedAt;
-      pausedAt = null;
-      pause.textContent = WORDS.pause;
-      run();
-      stayAwake();
-    }
-  });
-  sound.addEventListener("click", () => sound.setAttribute("aria-pressed", String(sound.getAttribute("aria-pressed") !== "true")));
-
-  const close = () => morph(() => dialog.close(), dialog, art);
-  $("#t-close").addEventListener("click", close);
-  dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
-  dialog.addEventListener("close", () => {
-    stop();
-    themeColor.content = "#ffffff";
-    document.documentElement.style.overflow = "";
-    film.hold(false);
-    poster.focus({ focusVisible: false });
-  });
-  // The browser drops the lock when the tab is hidden.
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && dialog.open && pausedAt === null && lastPhase !== `over${ROUNDS}`) stayAwake(); });
 }

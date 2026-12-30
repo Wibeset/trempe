@@ -49,6 +49,23 @@ WORDS = {
     "nav": (("toi", "Crinqué ou relax"), ("app", "L’app")),
     "nav_help": (("routines", "Routines"), ("questions", "Questions")),
     "home_label": "accueil",
+    "timers": "Chronos gratuits",
+    "other_timers": "Les autres chronos",
+    "others_say": "Ces chronos viennent de {{name}}, un journal d’entraînement pour iPhone. Dans l’app, tu les enchaînes dans une même routine, et chaque séance est notée.",
+    "see_app": "Découvrir l’app",
+    "start": "Lancer le chrono",
+    "timer": "Chrono",
+    "close": "Fermer le chrono",
+    "sounds": "Sons",
+    "pause": "Pause",
+    "add_round": "+ 1 tour",
+    "ready_made": "Réglages prêts",
+    "less": "Moins",
+    "more": "Plus",
+    "fields": {"work": "Effort, en secondes", "rest": "Repos, en secondes", "rounds": "Tours", "every": "Durée d’un tour, en secondes", "minutes": "Minutes"},
+    "sets": {"tabata": (("Classique 20/10", "20,10,8"), ("Débutant 15/15", "15,15,8"), ("Plus long 40/20", "40,20,8")),
+             "emom": (("10 minutes", "10,60"), ("20 minutes", "20,60"), ("E2MOM, 20 minutes", "10,120")),
+             "amrap": (("7 minutes", "7"), ("12 minutes", "12"), ("20 minutes", "20"))},
     "tagline": "Alors, tu as fait quoi aujourd’hui ?",
     "footer": "Pied de page",
     "home": "Accueil",
@@ -61,6 +78,12 @@ PAGES = [
     # source, folder, title, description, breadcrumb
     ("home", "", f"{NAME} : journal d’entraînement et créateur de routines pour iPhone",
      "Crée tes routines d’entraînement de A à Z, ou note simplement « jambes ». Chronos Tabata, AMRAP et EMOM, 12 routines prêtes et tes progrès, sur iPhone.", ""),
+    ("tabata", "minuteur-tabata/", f"Minuteur Tabata en ligne, gratuit et sans pub : {NAME}",
+     "Un minuteur Tabata gratuit, sans pub ni inscription. Règle l’effort, le repos et les tours, et lis le chrono de loin. 20/10, 8 tours par défaut.", "Minuteur Tabata"),
+    ("emom", "minuteur-emom/", f"Minuteur EMOM en ligne, gratuit et sans pub : {NAME}",
+     "Un minuteur EMOM gratuit, sans pub ni inscription. Choisis le nombre de tours et leur durée : un signal sonore au début de chaque minute.", "Minuteur EMOM"),
+    ("amrap", "minuteur-amrap/", f"Minuteur AMRAP en ligne, avec compteur de tours : {NAME}",
+     "Un minuteur AMRAP gratuit, sans pub ni inscription. Choisis la durée, touche l’écran à chaque tour et vois ton résultat à la fin.", "Minuteur AMRAP"),
     ("assistance", "assistance/", f"Assistance : {NAME}",
      f"Une question sur {NAME}, tes routines ou ton journal ? Les réponses, et comment nous écrire.", "Assistance"),
     ("confidentialite", "confidentialite/", f"Confidentialité : {NAME}",
@@ -146,7 +169,14 @@ def versioned(html):
     def stamp(match):
         digest = hashlib.sha256((ROOT / match[2]).read_bytes()).hexdigest()[:8]
         return f'{match[1]}{match[2]}?v={digest}"'
-    return re.sub(r'((?:href|src|poster)="(?:\.\./)*)(assets/(?:site\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
+    return re.sub(r'((?:href|src|srcset|poster)="(?:\.\./)*)(assets/(?:(?:site|timer)\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
+
+
+def styles(up):
+    """site.css inside the page, so nothing holds back its first paint. Only comments and line breaks go."""
+    css = re.sub(r"/\*.*?\*/", "", (ROOT / "assets/site.css").read_text(), flags=re.S)
+    css = re.sub(r"\s*\n\s*", "\n", css).strip().replace('url("fonts/', f'url("{up}assets/fonts/')
+    return f"<style>{css}</style>"
 
 
 def tiles(up, routines):
@@ -160,7 +190,7 @@ def formats(up, items):
         f'<li class="format{" on" if i == 0 else ""}"><h3><button type="button" aria-expanded="{"true" if i == 0 else "false"}" aria-controls="f-{slug}">'
         f'<span class="f-name">{name}</span><span class="f-what">{words}</span><span class="f-long">{length}</span></button></h3>'
         f'<div class="f-more" id="f-{slug}"><div><div class="f-in">'
-        f'<video src="{up}assets/formats/{slug}.mp4" poster="{up}assets/formats/{slug}.jpg" width="840" height="560" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'
+        f'<video src="{up}assets/formats/{slug}.mp4" data-poster="{up}assets/formats/{slug}.webp" width="840" height="560" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'
         f'<p class="f-say">{words}</p><div class="f-eg"><h4>{session}</h4><ul>'
         + "".join(f"<li>{move}<span>{amount}</span></li>" for move, amount in moves) +
         f'</ul><p>{note}</p></div></div></div></div><i class="f-time" aria-hidden="true"></i></li>'
@@ -175,6 +205,43 @@ def exercises(names):
 def apps(up, sites):
     return "".join(f'<li><a href="{url}"><img src="{up}assets/apps/{icon}.png" width="28" height="28" alt="" loading="lazy">{name}</a></li>'
                    for name, url, icon, words in sites)
+
+
+# The timers with a page of their own: their fields, each with its first value, its limits and its step.
+TIMERS = {
+    "tabata": (("work", 20, 5, 300, 5), ("rest", 10, 5, 300, 5), ("rounds", 8, 1, 40, 1)),
+    "emom": (("rounds", 12, 1, 60, 1), ("every", 60, 15, 300, 15)),
+    "amrap": (("minutes", 12, 1, 60, 1),),
+}
+
+
+def setup(words, mode):
+    def field(name, value, low, high, step):
+        label = words["fields"][name]
+        def button(sign, word, way):
+            return f'<button type="button" data-step="{way}" aria-label="{word} : {label}">{sign}</button>'
+        return (f'<div class="field"><label for="s-{name}">{label}</label><div>{button("−", words["less"], -1)}'
+                f'<input id="s-{name}" name="{name}" type="number" inputmode="numeric" value="{value}" min="{low}" max="{high}" step="{step}">{button("+", words["more"], 1)}</div></div>')
+    first = ",".join(str(item[1]) for item in TIMERS[mode])
+    sets = "".join(f'<button type="button" data-set="{value}" aria-pressed="{str(value == first).lower()}">{label}</button>' for label, value in words["sets"][mode])
+    return (f'<form class="setup" novalidate>\n<div class="fields">{"".join(field(*item) for item in TIMERS[mode])}</div>\n'
+            f'<div class="go"><button type="button" class="pill" id="try" data-mode="{mode}" aria-haspopup="dialog">{words["start"]}{ARROW}</button><p id="total" role="status"></p></div>\n'
+            f'<div class="tabs" role="group" aria-label="{words["ready_made"]}">{sets}</div>\n</form>')
+
+
+def dialog(words):
+    return f"""  <dialog id="timer" class="effort" aria-label="{words["timer"]}">
+    <div class="t-top">
+      <button type="button" class="t-round" id="t-close" aria-label="{words["close"]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <p><strong id="t-turn"></strong><br><span id="t-left"></span></p>
+      <button type="button" class="t-round" id="t-sound" aria-label="{words["sounds"]}" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M4 4l16 16"/></svg></button>
+    </div>
+    <p id="t-phase" role="status"></p>
+    <p id="t-count" aria-hidden="true"></p>
+    <div class="t-now"><p id="t-move"></p><p id="t-next"></p></div>
+    <div class="t-bars" aria-hidden="true"></div>
+    <div class="t-act"><button type="button" id="t-add" hidden>{words["add_round"]}</button><button type="button" id="t-pause">{words["pause"]}</button><div id="t-end" hidden>{cta(words)}</div></div>
+  </dialog>"""
 
 
 def cta(words, small=False):
@@ -210,6 +277,18 @@ def schema(language):
     ]}
 
 
+def timer_schema(language, url, title, description, crumb):
+    home = BASE_URL + language["folder"]
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebApplication", "@id": url + "#timer", "name": crumb, "description": description, "url": url, "inLanguage": language["code"],
+         "applicationCategory": "HealthApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": True,
+         "publisher": {"@id": BASE_URL + "#organization"}},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": NAME, "item": home}, {"@type": "ListItem", "position": 2, "name": crumb, "item": url}]},
+        {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
+    ]}
+
+
 def page(language, source, path, title, description, crumb):
     words, folder = language["words"], language["folder"] + path
     up = "../" * folder.count("/")  # To the site's root, for the assets.
@@ -219,10 +298,13 @@ def page(language, source, path, title, description, crumb):
     body = (ROOT / "src" / language["folder"] / f"{source}.html").read_text()
     if crumb:
         body = (f'<main id="main" class="doc wrap">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
-                f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>')
+                f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>{"\n" + dialog(words) if source in TIMERS else ""}')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
-    data = "" if crumb else f'\n  <script type="application/ld+json">{json.dumps(schema(language), ensure_ascii=False)}</script>'
+    graph = timer_schema(language, url, title, description, crumb) if source in TIMERS else None if crumb else schema(language)
+    data = f'\n  <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>' if graph else ""
     script = "" if crumb else f'\n  <script src="{up}assets/site.js" defer></script>'
+    if source in TIMERS or not crumb:
+        script += f'\n  <script src="{up}assets/timer.js" defer></script>'
     def links(*items):
         return "".join(f'<a class="chip" href="{home if crumb else ""}#{anchor}">{label}</a>' for anchor, label in items)
 
@@ -260,7 +342,7 @@ def page(language, source, path, title, description, crumb):
   <link rel="preload" href="{up}assets/fonts/archivo-expanded-black-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{up}assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{up}assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="{up}assets/site.css">
+  {styles(up)}
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{NAME}">
   <meta property="og:title" content="{title}">
@@ -288,7 +370,8 @@ def page(language, source, path, title, description, crumb):
   <footer class="foot" data-tone="gray"><div class="wrap">
     <div class="foot-top">
       <div><p class="foot-tag">{words["tagline"]}</p>{cta(words)}</div>
-      <nav aria-label="{words["footer"]}"><h2>{NAME}</h2><ul><li>{foot("", words["home"])}</li>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"][1:])}<li><a href="mailto:{EMAIL}">{words["write"]}</a></li><li>{switch()}</li></ul></nav>
+      <nav aria-label="{words["timers"]}"><h2>{words["timers"]}</h2><ul>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"] if p[0] in TIMERS)}</ul></nav>
+      <nav aria-label="{words["footer"]}"><h2>{NAME}</h2><ul><li>{foot("", words["home"])}</li>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"][1:] if p[0] not in TIMERS)}<li><a href="mailto:{EMAIL}">{words["write"]}</a></li><li>{switch()}</li></ul></nav>
       <nav aria-label="{words["makers"]}" class="apps"><h2>{words["makers"]}</h2><ul>{apps(up, language["apps"])}</ul></nav>
     </div>
     <p class="foot-end">{words["made"]}</p>
@@ -298,7 +381,10 @@ def page(language, source, path, title, description, crumb):
 """
     values = {"name": NAME, "email": EMAIL, "trial": str(TRIAL), "subject": quote(NAME), "updated": words["updated"], "up": up, "home": home, "cta": cta(words),
               "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in language["faq"])}
-    values |= {"tiles": tiles(up, language["routines"]), "formats": formats(up, language["formats"]), "exercises": exercises(language["exercises"]), "count": str(len(ROUTINES))}
+    values |= {"tiles": tiles(up, language["routines"]), "formats": formats(up, language["formats"]), "exercises": exercises(language["exercises"]), "count": str(len(ROUTINES)), "dialog": dialog(words)}
+    timers = "".join(f'<a class="chip" href="{back}{p[1]}">{p[4]}</a>' for p in language["pages"] if p[0] in TIMERS and p[0] != source)
+    values |= {"timers": timers, "setup": setup(words, source) if source in TIMERS else "",
+               "others": f'<h2>{words["other_timers"]}</h2>\n<p class="others">{timers}</p>\n<p>{words["others_say"]} <a href="{home}">{words["see_app"]}</a></p>'}
     html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL))  # The words may hold the name too.
     target = ROOT / folder / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)

@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://trempeapp.com/</loc></url>
+  <url><loc>https://trempeapp.com/tabata-timer/</loc></url>
+  <url><loc>https://trempeapp.com/emom-timer/</loc></url>
+  <url><loc>https://trempeapp.com/amrap-timer/</loc></url>
   <url><loc>https://trempeapp.com/support/</loc></url>
   <url><loc>https://trempeapp.com/privacy/</loc></url>
   <url><loc>https://trempeapp.com/terms/</loc></url>
   <url><loc>https://trempeapp.com/fr/</loc></url>
+  <url><loc>https://trempeapp.com/fr/minuteur-tabata/</loc></url>
+  <url><loc>https://trempeapp.com/fr/minuteur-emom/</loc></url>
+  <url><loc>https://trempeapp.com/fr/minuteur-amrap/</loc></url>
   <url><loc>https://trempeapp.com/fr/assistance/</loc></url>
   <url><loc>https://trempeapp.com/fr/confidentialite/</loc></url>
   <url><loc>https://trempeapp.com/fr/conditions/</loc></url>
