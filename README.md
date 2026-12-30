@@ -1,64 +1,40 @@
-# Trempé, the website
+[![Trempé. Your routine from A to Z. Or just “legs”.](assets/og.png)](https://trempeapp.com)
 
-The marketing site of [Trempé for iOS](../training-ios), a paid workout journal: plain HTML, CSS and
-JavaScript, no dependency, published on GitHub Pages. English at the root, French in `fr/`. The app itself is in French only,
-and the English pages say so.
+# Trempé
 
-```
-src/                 The words of each page, and the sharing image. The French pages are in src/fr/
-assets/              site.css, site.js, fonts, icons, the film, the routines' photos, screens
-scripts/build.py     Writes the pages (Python's standard library only). Its settings are at the top
-scripts/english.py   The English words of the lists, the frame and the titles
-scripts/capture-screens.sh   Captures the app's screens in a simulator of its own
-scripts/og.sh        Renders the sharing image
-```
+**Your routine from A to Z, or just “legs”.** A workout journal for iPhone.
 
-The HTML at the root, `support/`, `privacy/` and `fr/` is generated: edit `src/`, then
+Some days you follow a plan you have been polishing since Sunday. Other days you did legs, and that’s all there is to
+say. Trempé has room for both.
 
-```sh
-python3 scripts/build.py
-python3 -m http.server 8000   # http://localhost:8000
-```
+**Coming soon to the App Store**, in English and French. See it at **[trempeapp.com](https://trempeapp.com)**.
 
-A change of words is made twice: `src/home.html` and `src/fr/home.html`, the lists of `english.py` and `build.py`, and
-the two halves of `WORDS` in `site.js`.
+## All in
 
-## Settings, at the top of scripts/build.py
+- **Build your own routines.** Stack the blocks, choose the exercises, sets, weights and rests. The length adds up as you build.
+- **A timer you can read from afar.** Coral, you work. Black, you rest. By voice or with sounds.
+- **Your bar, already worked out.** Your last weight and the plates to load, drawn for you, in kilograms or pounds.
 
-- `NAME`: also drawn in `src/name.svg`, its letters spread to fill the width, which the sharing image uses (run `scripts/og.sh` after).
-- `BASE_URL`: `https://trempeapp.com/`. The build writes the domain in `CNAME`, for GitHub Pages.
-- `APP_STORE_ID`: empty before the launch, when the buttons open an email to be told of the release.
-  Once set, they all lead to the App Store and the smart banner appears.
+## Or easy
 
-The site never mentions a price: the App Store does.
+- **One tap, and it’s logged.** “I did legs” counts as much as anything else.
+- **12 routines ready to go.** Eight of them need no equipment at all.
+- **Your month at a glance.** Every session makes its day bigger, small ones and big ones alike.
 
-## The page
+## Eight formats
 
-After instrument.com: the name across the page, a film under it, and a page whose colour changes as it is read
-(`data-tone`: white, coral, white, black, gray). Archivo at its widest for the name and the numbers, Instrument
-Serif for the sentences, Instrument Sans for the rest. Square corners,
-and one colour: coral, with black, white and gray.
+Tabata, AMRAP, EMOM, For time, Strength, Pyramid, Open and Calm.
 
-- **The film**, `assets/video/fentes.mp4`, is six seconds that loop: the picture in black and white and, below it at
-  half size, the outline of the person. `site.js` draws the room, two lines of type, then the person over them.
-  The type is uncovered in place, and changes each time the clip starts again. `scenes`, in `WORDS`, holds the words.
-  A part of Mixkit's clip 52110
-  (https://mixkit.co/free-stock-video/a-young-woman-clad-in-black-workout-attire-exercise-at-52110/).
-- **The routines' photos**, `assets/routines/`, are frames of Mixkit's clips 52112, 44414, 5048, 44436, 40234, 40237,
-  780, 40245, 52108, 44410, 52316 and 731, in black and white. The loops of the formats, `assets/formats/`, come
-  from 52088, 44435, 40248, 40245, 44414, 735, 52102 and 52118. Every clip's page gives it the Mixkit Stock Video Free
-  License, which allows commercial use.
-- **Two cards for two people**: those who build their routines from A to Z, and those who just note « jambes ».
-  Each has something to touch, a small routine builder and the quick log. Nothing is stored.
-- **« Lancer un vrai Tabata »** starts four minutes which follow the clock, beep, and keep the screen on where
-  the browser allows it.
-- The routines come from the app's `RoutineLibrary.swift`: keep `ROUTINES` in `build.py` in step.
-- `FORMATS` and `EXERCISES` in `build.py` follow the app's `WorkoutFormat.swift` and `Exercise.swift`.
+## Your journal is yours
 
-The carousel can be paused, and everything is still under « Reduce motion ».
+No account, no ads, no server. Your journal stays on your iPhone, and you can export it whenever you want.
 
-## Publishing
+## Try everything first
 
-Push to `main` with Settings › Pages › Source set to « GitHub Actions ».
-With that source GitHub ignores the `CNAME` file: also write `trempeapp.com` in Settings › Pages › Custom domain, and
-point the domain's DNS records to GitHub Pages.
+Log 25 sessions to try it all. After that it’s a single purchase, never a subscription.
+
+---
+
+[Website](https://trempeapp.com) · [En français](https://trempeapp.com/fr/) · [Support](https://trempeapp.com/support/) · [Privacy](https://trempeapp.com/privacy/) · [Terms](https://trempeapp.com/terms/)
+
+Made with ♥ by [Wibeset](https://wibeset.ca), in Canada.

@@ -1,7 +1,7 @@
   <main id="main">
     <section class="reel" id="reel" aria-label="Trempé in pictures">
       <img id="still" src="{{up}}assets/video/fentes.jpg" width="1600" height="900" alt="">
-      <video id="film" src="{{up}}assets/video/fentes.mp4" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <video id="film" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="{{up}}assets/video/fentes-small.mp4" type="video/mp4" media="(max-width: 860px)"><source src="{{up}}assets/video/fentes.mp4" type="video/mp4"></video>
       <canvas class="room" width="1600" height="900" aria-hidden="true"></canvas>
       <div class="flood" aria-hidden="true"></div>
       <div class="words" aria-hidden="true"></div>
@@ -41,7 +41,7 @@
     </section>
 
     <section id="app" class="wrap block" data-tone="coral" aria-labelledby="app-h">
-      <div class="head"><h2 id="app-h">From the first block to the month in review</h2><p>You plan your session, do it with the timer, log your weights. Your month fills itself in. The app and its screens are in French.</p></div>
+      <div class="head"><h2 id="app-h">From the first block to the month in review</h2><p>You plan your session, do it with the timer, log your weights. Your month fills itself in.</p></div>
       <div class="diptych">
         <div class="slides"><div class="slide on"><h3>Build your routines, from A to Z</h3><p>Strength, Tabata, AMRAP, EMOM: mix the blocks, change their order, save. The length adds up as you build.</p></div><div class="slide"><h3>A timer you can read from afar</h3><p>Coral, you work. Black, you rest. You can follow it from across the living room, by voice or with sounds.</p></div><div class="slide"><h3>Your bar, already worked out</h3><p>Your last weight and the plates to load, drawn for you. Your records are kept, in kilograms or pounds.</p></div><div class="slide"><h3>Your month at a glance</h3><p>Every session makes its day bigger, small ones and big ones alike. The next milestone is always in sight.</p></div></div>
         <div class="media"><div class="shot builder on"><img src="{{up}}assets/screens/builder.webp" width="750" height="1631" alt="Building a leg day routine in 4 blocks: warm-up, back squat, Tabata and cool-down" loading="lazy"></div><div class="shot tabata"><img src="{{up}}assets/screens/tabata.webp" width="750" height="1631" alt="A Tabata under way: 17 seconds of effort left, round 5 of 8" loading="lazy"></div><div class="shot strength"><img src="{{up}}assets/screens/strength.webp" width="750" height="1631" alt="Back squat at 80 kg, with the plates to load on the bar" loading="lazy"></div><div class="shot progress"><img src="{{up}}assets/screens/progress.webp" width="750" height="1631" alt="The month of December: 21 sessions and their calendar" loading="lazy"></div>
@@ -54,6 +54,7 @@
       </ul>
       <div class="head sub"><h2>26 exercises, plus your own</h2><p>Pick from the list as you build your routine. One missing? Type its name, that’s all.</p></div>
       {{exercises}}
+      <div class="next"><p>Your next session starts here.</p>{{cta}}</div>
     </section>
 
     <section class="wrap block purpose" data-tone="white" aria-labelledby="huge">
@@ -71,6 +72,7 @@
       <ul class="tiles">
 {{tiles}}
       </ul>
+      <div class="next"><p>Pick one, press start, sweat.</p>{{cta}}</div>
     </section>
 
     <section class="wrap block private" data-tone="black" aria-labelledby="private-h">

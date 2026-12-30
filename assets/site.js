@@ -77,7 +77,7 @@ const seenIn = (item, action, options) => new IntersectionObserver((entries) => 
   const huge = $("#huge"), voices = $$("#huge span"), fill = $("#fill");
   fill.replaceChildren(...fill.textContent.split(" ").flatMap((word) => [Object.assign(document.createElement("span"), { textContent: word }), " "]));
   const words = $$("#fill span");
-  let last = scrollY, asked = false;
+  let asked = false;
 
   const follow = () => {
     asked = false;
@@ -86,7 +86,6 @@ const seenIn = (item, action, options) => new IntersectionObserver((entries) => 
     const end = y + height >= document.documentElement.scrollHeight - 4;
     const reached = parts.filter((part) => part.getBoundingClientRect().top < height * 0.55).at(-1);
     document.body.dataset.tone = end ? "gray" : reached?.dataset.tone ?? "white";
-    if (Math.abs(y - last) > 6) { bar.classList.toggle("away", y > last && y > 240); last = y; }
     bar.classList.toggle("small", mark.getBoundingClientRect().bottom < 40);
 
     const box = huge.getBoundingClientRect();
@@ -222,19 +221,6 @@ const film = { hold() {} };
     media.classList.toggle("playing", !still);
   });
   seenIn(media, (seen) => media.classList.toggle("playing", seen && pause.getAttribute("aria-pressed") === "false"), { threshold: 0.3 });
-}
-
-// Small things that take turns: the line in the bar.
-if (!calmMotion.matches) {
-  const lines = $$(".news span");
-  let line = 0;
-  setInterval(() => {
-    if (document.hidden) return;
-    lines.forEach((item) => item.classList.remove("gone"));
-    lines[line].classList.replace("on", "gone");
-    line = (line + 1) % lines.length;
-    lines[line].classList.add("on");
-  }, 4000);
 }
 
 // The formats: the open one shows its session, then opens the next. A touch chooses one, and it stays.

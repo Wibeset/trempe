@@ -18,9 +18,10 @@ import english
 # --- Settings -----------------------------------------------------------------------------------
 NAME = "Trempé"
 BASE_URL = "https://trempeapp.com/"  # With its final slash. A domain also gets a CNAME file.
-APP_STORE_ID = ""  # The number after "id" in the App Store link. Empty: "Préviens-moi à la sortie".
+APP_STORE_ID = ""  # The number after "id" in the App Store link. Empty: "Coming soon", which is not a link.
+TRIAL = 25  # Sessions to try the app (../training-ios, TrialPolicy).
 EMAIL = "hello@wibeset.ca"
-UPDATED = "30 décembre 2026"  # Shown on the privacy page. Its English twin is in english.py.
+UPDATED = "30 décembre 2026"  # Shown on the privacy and terms pages. Its English twin is in english.py.
 # ------------------------------------------------------------------------------------------------
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,15 +35,11 @@ WORDS = {
     "lang": "fr-CA",
     "locale": "fr_CA",
     "updated": UPDATED,
-    "subject": "Préviens-moi à la sortie de {{name}}",
-    "notify": "Préviens-moi à la sortie",
-    "notify_small": "Préviens-moi",
+    "soon": "Bientôt disponible",
+    "soon_small": "Bientôt",
     "get": "Télécharger sur l’App Store",
     "get_small": "Obtenir l’app",
-    "soon": "Bientôt sur l’App Store",
-    "out": "Sur l’App Store",
-    "news": "Crée tes routines de A à Z",
-    "ready": "routines prêtes à lancer",
+    "what": "Journal d’entraînement pour iPhone",
     "og_image": "og-fr.png",
     "og_alt": "Ta routine de A à Z. Ou juste « jambes ».",
     "breadcrumb": "Fil d’Ariane",
@@ -68,6 +65,8 @@ PAGES = [
      f"Une question sur {NAME}, tes routines ou ton journal ? Les réponses, et comment nous écrire.", "Assistance"),
     ("confidentialite", "confidentialite/", f"Confidentialité : {NAME}",
      f"{NAME} n’a ni compte ni serveur : tes entraînements restent sur ton iPhone. Voici le détail.", "Confidentialité"),
+    ("conditions", "conditions/", f"Conditions d’utilisation : {NAME}",
+     f"Les conditions d’utilisation de {NAME} : l’essai, l’achat unique, ta santé et tes données.", "Conditions"),
 ]
 
 FAQ = [
@@ -75,10 +74,11 @@ FAQ = [
     ("Je ne veux rien compter. Est-ce pour moi ?", "Oui. Touche « Jambes » et c’est noté. Ça compte autant que le reste : pour ta semaine, ton calendrier et tes jalons."),
     ("Je débute. Je commence par quoi ?", f"À la première ouverture, tu choisis combien de fois tu veux bouger par semaine et si tu as du matériel. {NAME} te suggère ensuite des routines que tu peux faire."),
     ("Faut-il du matériel ?", "Non. Huit des douze routines incluses se font sans rien. Si tu as des poids, il y a de quoi t’occuper aussi."),
+    ("Est-ce que je peux essayer avant d’acheter ?", f"Oui. Tu notes {TRIAL} séances pour tout essayer. Ensuite, c’est un seul achat, jamais d’abonnement. Sans l’achat, les chronos restent gratuits et ton journal reste lisible et exportable. Les remboursements passent par Apple."),
     ("Mes données sont-elles privées ?", "Oui. Il n’y a ni compte, ni serveur, ni publicité. Ton journal est enregistré sur ton iPhone et nous ne le recevons jamais."),
     ("Et si je change d’iPhone ?", f"{NAME} ne synchronise pas avec iCloud pour le moment. Ton journal fait partie de la sauvegarde de ton iPhone et revient quand tu la restaures."),
     ("Puis-je sortir mes données ?", "Oui, en tout temps. Le journal s’exporte en fichier CSV, qui s’ouvre dans Numbers ou Excel."),
-    ("Sur quels appareils ?", "Sur iPhone, avec iOS 18 ou plus récent. L’app est en français."),
+    ("Sur quels appareils ?", "Sur iPhone, avec iOS 18 ou plus récent. L’app sera offerte en français et en anglais dès le lancement."),
 ]
 
 
@@ -126,6 +126,7 @@ APPS = [
     ("Porcom", "https://porcom.app/fr/", "porcom-logo", "Un petit journal pour tout ce que tu regardes"),
     ("Reliure", "https://reliure.me/fr/", "reliure-icon-dark", "Le suivi de tes lectures"),
     ("Dernier Verre", "https://dernierverre.app/fr/", "dernierverre-icon", "Des recettes de cocktails"),
+    ("Make a resume", "https://makearesu.me/fr", "makearesume-icon", "Ton CV en ligne"),
 ]
 
 
@@ -134,7 +135,7 @@ APPS = [
 LANGUAGES = [
     {"folder": "", "code": "en", "label": "English", "words": english.WORDS, "pages": english.PAGES, "faq": english.FAQ, "formats": english.FORMATS,
      "exercises": english.EXERCISES, "routines": [(slug, *english.ROUTINES[slug], tags) for slug, *_, tags in ROUTINES],
-     "apps": [(name, url.removesuffix("fr/"), icon, words) for name, url, icon, words in APPS]},
+     "apps": [(name, re.sub(r"fr/?$", "", url), icon, words) for name, url, icon, words in APPS]},
     {"folder": "fr/", "code": "fr", "label": "Français", "words": WORDS, "pages": PAGES, "faq": FAQ, "formats": FORMATS, "exercises": EXERCISES,
      "routines": ROUTINES, "apps": APPS},
 ]
@@ -181,9 +182,7 @@ def cta(words, small=False):
     if APP_STORE_ID:
         label = words["get_small" if small else "get"]
         return f'<a class="pill{size}" href="https://apps.apple.com/app/id{APP_STORE_ID}">{"" if small else APPLE}{label}</a>'
-    label = words["notify_small" if small else "notify"]
-    subject = quote(words["subject"].replace("{{name}}", NAME))
-    return f'<a class="pill{size}" href="mailto:{EMAIL}?subject={subject}">{label}{"" if small else ARROW}</a>'
+    return f'<span class="soon{size}">{words["soon_small" if small else "soon"]}</span>'
 
 
 def typography(html, french=True):
@@ -199,7 +198,7 @@ def typography(html, french=True):
 def schema(language):
     code, words, url = language["code"], language["words"], BASE_URL + language["folder"]
     app = {"@type": "MobileApplication", "@id": BASE_URL + "#app", "name": NAME, "description": language["pages"][0][3],
-           "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": "fr", "url": url,  # The app itself is in French.
+           "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": ["en", "fr"], "url": url,
            "image": BASE_URL + "assets/" + words["og_image"], "publisher": {"@id": BASE_URL + "#organization"}}
     if APP_STORE_ID:
         app["installUrl"] = f"https://apps.apple.com/app/id{APP_STORE_ID}"
@@ -228,7 +227,6 @@ def page(language, source, path, title, description, crumb):
         return "".join(f'<a class="chip" href="{home if crumb else ""}#{anchor}">{label}</a>' for anchor, label in items)
 
     mark = (ROOT / "src/name.svg").read_text().strip()  # Drawn, so it fills the width whatever the font does.
-    soon = words["out" if APP_STORE_ID else "soon"]
     # The same page in each language, for the search engines and for the reader.
     twins = [(other, next(p[1] for p in other["pages"] if p[0] == source)) for other in LANGUAGES]
     alternates = "".join(f'\n  <link rel="alternate" hreflang="{code}" href="{BASE_URL}{other["folder"]}{twin}">'
@@ -280,7 +278,7 @@ def page(language, source, path, title, description, crumb):
   <a class="skip" href="#main">{words["skip"]}</a>
   <header class="top">
     <nav aria-label="{words["sections"]}">{links(*words["nav"])}</nav>
-    <p class="news"><a class="mini" href="{home}" tabindex="-1" aria-hidden="true">{NAME}</a><span class="on">{soon}</span><span>{words["news"]}</span><span>{len(ROUTINES)} {words["ready"]}</span></p>
+    <p class="news"><a class="mini" href="{home}" tabindex="-1" aria-hidden="true">{NAME}</a><span>{words["what"]}</span></p>
     <nav aria-label="{words["help"]}">{links(*words["nav_help"])}{switch(short=True)}{cta(words, small=True)}</nav>
   </header>
   <a class="mark" href="{home}" aria-label="{NAME}, {words["home_label"]}">{mark}</a>
@@ -298,10 +296,10 @@ def page(language, source, path, title, description, crumb):
 </body>
 </html>
 """
-    values = {"name": NAME, "email": EMAIL, "subject": quote(NAME), "updated": words["updated"], "up": up, "home": home, "cta": cta(words),
+    values = {"name": NAME, "email": EMAIL, "trial": str(TRIAL), "subject": quote(NAME), "updated": words["updated"], "up": up, "home": home, "cta": cta(words),
               "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in language["faq"])}
     values |= {"tiles": tiles(up, language["routines"]), "formats": formats(up, language["formats"]), "exercises": exercises(language["exercises"]), "count": str(len(ROUTINES))}
-    html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html).replace("{{name}}", NAME)  # The words may hold the name too.
+    html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL))  # The words may hold the name too.
     target = ROOT / folder / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(versioned(typography(html, french=language["code"] == "fr")))

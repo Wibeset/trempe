@@ -1,7 +1,7 @@
   <main id="main">
     <section class="reel" id="reel" aria-label="Trempé en images">
       <img id="still" src="{{up}}assets/video/fentes.jpg" width="1600" height="900" alt="">
-      <video id="film" src="{{up}}assets/video/fentes.mp4" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <video id="film" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"><source src="{{up}}assets/video/fentes-small.mp4" type="video/mp4" media="(max-width: 860px)"><source src="{{up}}assets/video/fentes.mp4" type="video/mp4"></video>
       <canvas class="room" width="1600" height="900" aria-hidden="true"></canvas>
       <div class="flood" aria-hidden="true"></div>
       <div class="words" aria-hidden="true"></div>
@@ -54,6 +54,7 @@
       </ul>
       <div class="head sub"><h2>26 exercices, et les tiens</h2><p>Pioche dans la liste en bâtissant ta routine. Il en manque un ? Écris son nom, c’est tout.</p></div>
       {{exercises}}
+      <div class="next"><p>Ta prochaine séance commence ici.</p>{{cta}}</div>
     </section>
 
     <section class="wrap block purpose" data-tone="white" aria-labelledby="huge">
@@ -71,6 +72,7 @@
       <ul class="tiles">
 {{tiles}}
       </ul>
+      <div class="next"><p>Choisis, pars, sue.</p>{{cta}}</div>
     </section>
 
     <section class="wrap block private" data-tone="black" aria-labelledby="private-h">

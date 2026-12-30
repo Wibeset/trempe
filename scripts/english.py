@@ -1,6 +1,6 @@
 """The English words of the site: the same names as the French ones in build.py, in the same order.
 
-The app itself is in French, so are its screens, and the pages say so.
+The app will be in English at launch. Until its screens are captured in English, the FAQ says that they are French.
 """
 
 PAGES = [
@@ -11,21 +11,19 @@ PAGES = [
      "A question about {{name}}, your routines or your journal? Find the answers, and how to reach us.", "Support"),
     ("confidentialite", "privacy/", "Privacy: {{name}}",
      "{{name}} has no account and no server: your workouts stay on your iPhone. Here are the details.", "Privacy"),
+    ("conditions", "terms/", "Terms of use: {{name}}",
+     "The terms of use of {{name}}: the trial, the single purchase, your health and your data.", "Terms"),
 ]
 
 WORDS = {
     "lang": "en",
     "locale": "en_CA",
     "updated": "December 30, 2026",
-    "subject": "Let me know when {{name}} is out",
-    "notify": "Notify me at launch",
-    "notify_small": "Notify me",
+    "soon": "Coming soon",
+    "soon_small": "Coming soon",
     "get": "Download on the App Store",
     "get_small": "Get the app",
-    "soon": "Coming soon to the App Store",
-    "out": "On the App Store",
-    "news": "Build your routines from A to Z",
-    "ready": "routines ready to go",
+    "what": "Workout journal for iPhone",
     "og_image": "og.png",
     "og_alt": "Your routine from A to Z. Or just “legs”.",
     "breadcrumb": "Breadcrumb",
@@ -48,10 +46,11 @@ FAQ = [
     ("I don’t want to count anything. Is it for me?", "Yes. Tap “Legs” and it’s logged. It counts as much as anything else: for your week, your calendar and your milestones."),
     ("I’m a beginner. Where do I start?", "The first time you open the app, you choose how many times a week you want to move and whether you have equipment. {{name}} then suggests routines you can do."),
     ("Do I need equipment?", "No. Eight of the twelve included routines need nothing at all. If you have weights, there’s plenty for you too."),
+    ("Can I try it before buying?", "Yes. You log {{trial}} sessions to try everything. After that it’s a single purchase, never a subscription. Without it, the timers stay free and your journal stays readable and exportable. Refunds are handled by Apple."),
     ("Is my data private?", "Yes. There’s no account, no server and no advertising. Your journal is saved on your iPhone and we never receive it."),
     ("What if I change iPhones?", "{{name}} doesn’t sync with iCloud at the moment. Your journal is part of your iPhone’s backup and comes back when you restore it."),
     ("Can I get my data out?", "Yes, at any time. The journal exports to a CSV file, which opens in Numbers or Excel."),
-    ("Which devices does it run on, and in what language?", "On iPhone, with iOS 18 or later. The app is in French only: this site is in English, the app isn’t."),
+    ("Which devices does it run on, and in what language?", "On iPhone, with iOS 18 or later. The app will be available in English and French at launch. The screens on this page show the French version."),
 ]
 
 # Poster and filters are shared with the French: name, length, exercises.
