@@ -43,7 +43,7 @@ WORDS = {
     "out": "Sur l’App Store",
     "news": "Crée tes routines de A à Z",
     "ready": "routines prêtes à lancer",
-    "og_image": "og.png",
+    "og_image": "og-fr.png",
     "og_alt": "Ta routine de A à Z. Ou juste « jambes ».",
     "breadcrumb": "Fil d’Ariane",
     "skip": "Aller au contenu",
@@ -128,14 +128,14 @@ APPS = [
 ]
 
 
-# Each language: its folder, the name the other one gives it, and its words. English borrows the routines' posters and
+# Each language, the default one first: its folder, the name the other one gives it, and its words. English borrows the routines' posters and
 # filters, and the makers' other sites are in English at their root.
 LANGUAGES = [
-    {"folder": "", "code": "fr", "label": "Français", "words": WORDS, "pages": PAGES, "faq": FAQ, "formats": FORMATS, "exercises": EXERCISES,
-     "routines": ROUTINES, "apps": APPS},
-    {"folder": "en/", "code": "en", "label": "English", "words": english.WORDS, "pages": english.PAGES, "faq": english.FAQ, "formats": english.FORMATS,
+    {"folder": "", "code": "en", "label": "English", "words": english.WORDS, "pages": english.PAGES, "faq": english.FAQ, "formats": english.FORMATS,
      "exercises": english.EXERCISES, "routines": [(slug, *english.ROUTINES[slug], tags) for slug, *_, tags in ROUTINES],
      "apps": [(name, url.removesuffix("fr/"), icon, words) for name, url, icon, words in APPS]},
+    {"folder": "fr/", "code": "fr", "label": "Français", "words": WORDS, "pages": PAGES, "faq": FAQ, "formats": FORMATS, "exercises": EXERCISES,
+     "routines": ROUTINES, "apps": APPS},
 ]
 
 

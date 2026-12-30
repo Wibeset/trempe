@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr-CA">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Page introuvable : Trempé</title>
+  <title>Page not found: Trempé</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#ff4d2e">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -17,19 +17,19 @@
   </style>
 </head>
 <body>
-  <h1>Repos.</h1>
-  <p>Cette page n’existe pas, ou plus.</p>
-  <a href="/">Retour à Trempé</a>
+  <h1>Rest.</h1>
+  <p>This page doesn’t exist, or not anymore.</p>
+  <a href="/">Back to Trempé</a>
   <script>
     // GitHub serves this one file for the whole site.
-    if (location.pathname.startsWith("/en/")) {
-      document.documentElement.lang = "en";
-      document.title = "Page not found: Trempé";
-      document.querySelector("h1").textContent = "Rest.";
-      document.querySelector("p").textContent = "This page doesn’t exist, or not anymore.";
+    if (location.pathname.startsWith("/fr/")) {
+      document.documentElement.lang = "fr-CA";
+      document.title = "Page introuvable : Trempé";
+      document.querySelector("h1").textContent = "Repos.";
+      document.querySelector("p").textContent = "Cette page n’existe pas, ou plus.";
       const back = document.querySelector("a");
-      back.textContent = "Back to Trempé";
-      back.href = "/en/";
+      back.textContent = "Retour à Trempé";
+      back.href = "/fr/";
     }
   </script>
 </body>

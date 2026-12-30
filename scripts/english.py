@@ -26,7 +26,7 @@ WORDS = {
     "out": "On the App Store",
     "news": "Build your routines from A to Z",
     "ready": "routines ready to go",
-    "og_image": "og-en.png",
+    "og_image": "og.png",
     "og_alt": "Your routine from A to Z. Or just “legs”.",
     "breadcrumb": "Breadcrumb",
     "skip": "Skip to content",

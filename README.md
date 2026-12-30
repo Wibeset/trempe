@@ -1,11 +1,11 @@
 # Trempé, the website
 
 The marketing site of [Trempé for iOS](../training-ios), a paid workout journal: plain HTML, CSS and
-JavaScript, no dependency, published on GitHub Pages. French at the root, English in `en/`. The app itself is in French only,
+JavaScript, no dependency, published on GitHub Pages. English at the root, French in `fr/`. The app itself is in French only,
 and the English pages say so.
 
 ```
-src/                 The words of each page, and the sharing image. The English pages are in src/en/
+src/                 The words of each page, and the sharing image. The French pages are in src/fr/
 assets/              site.css, site.js, fonts, icons, the film, the routines' photos, screens
 scripts/build.py     Writes the pages (Python's standard library only). Its settings are at the top
 scripts/english.py   The English words of the lists, the frame and the titles
@@ -13,14 +13,14 @@ scripts/capture-screens.sh   Captures the app's screens in a simulator of its ow
 scripts/og.sh        Renders the sharing image
 ```
 
-The HTML at the root, `assistance/`, `confidentialite/` and `en/` is generated: edit `src/`, then
+The HTML at the root, `support/`, `privacy/` and `fr/` is generated: edit `src/`, then
 
 ```sh
 python3 scripts/build.py
 python3 -m http.server 8000   # http://localhost:8000
 ```
 
-A change of words is made twice: `src/home.html` and `src/en/home.html`, the lists of `build.py` and `english.py`, and
+A change of words is made twice: `src/home.html` and `src/fr/home.html`, the lists of `english.py` and `build.py`, and
 the two halves of `WORDS` in `site.js`.
 
 ## Settings, at the top of scripts/build.py
