@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+"""Builds the site: python3 scripts/build.py (standard library only).
+
+Everything that will change at launch is in the settings below. The words are in src/, the look in
+assets/site.css. The pages it writes use relative links, so the site works at a domain's root or in
+a folder such as wibeset.github.io/training/.
+"""
+import hashlib
+import json
+import re
+from pathlib import Path
+from urllib.parse import quote, urlsplit
+
+
+# --- Settings -----------------------------------------------------------------------------------
+NAME = "Trempé"
+BASE_URL = "https://trempeapp.com/"  # With its final slash. A domain also gets a CNAME file.
+APP_STORE_ID = ""  # The number after "id" in the App Store link. Empty: "Préviens-moi à la sortie".
+EMAIL = "hello@wibeset.ca"
+UPDATED = "30 décembre 2026"  # Shown on the privacy page.
+# ------------------------------------------------------------------------------------------------
+
+ROOT = Path(__file__).resolve().parent.parent
+
+APPLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1ZM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5Z"/></svg>'
+
+ARROW = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
+
+PAGES = [
+    # source, folder, title, description, breadcrumb
+    ("home", "", f"{NAME} : journal d’entraînement et créateur de routines pour iPhone",
+     "Crée tes routines d’entraînement de A à Z, ou note simplement « jambes ». Chronos Tabata, AMRAP et EMOM, 12 routines prêtes et tes progrès, sur iPhone.", ""),
+    ("assistance", "assistance/", f"Assistance : {NAME}",
+     f"Une question sur {NAME}, tes routines ou ton journal ? Les réponses, et comment nous écrire.", "Assistance"),
+    ("confidentialite", "confidentialite/", f"Confidentialité : {NAME}",
+     f"{NAME} n’a ni compte ni serveur : tes entraînements restent sur ton iPhone. Voici le détail.", "Confidentialité"),
+]
+
+FAQ = [
+    ("Est-ce que je peux créer mes propres routines ?", "Oui, de A à Z. Tu assembles des blocs (échauffement, force, Tabata, AMRAP, EMOM, retour au calme), tu choisis les exercices, les séries, les charges et les repos, et tu les remets dans l’ordre que tu veux."),
+    ("Je ne veux rien compter. Est-ce pour moi ?", "Oui. Touche « Jambes » et c’est noté. Ça compte autant que le reste : pour ta semaine, ton calendrier et tes jalons."),
+    ("Je débute. Je commence par quoi ?", f"À la première ouverture, tu choisis combien de fois tu veux bouger par semaine et si tu as du matériel. {NAME} te suggère ensuite des routines que tu peux faire."),
+    ("Faut-il du matériel ?", "Non. Huit des douze routines incluses se font sans rien. Si tu as des poids, il y a de quoi t’occuper aussi."),
+    ("Mes données sont-elles privées ?", "Oui. Il n’y a ni compte, ni serveur, ni publicité. Ton journal est enregistré sur ton iPhone et nous ne le recevons jamais."),
+    ("Et si je change d’iPhone ?", f"{NAME} ne synchronise pas avec iCloud pour le moment. Ton journal fait partie de la sauvegarde de ton iPhone et revient quand tu la restaures."),
+    ("Puis-je sortir mes données ?", "Oui, en tout temps. Le journal s’exporte en fichier CSV, qui s’ouvre dans Numbers ou Excel."),
+    ("Sur quels appareils ?", "Sur iPhone, avec iOS 18 ou plus récent. L’app est en français."),
+]
+
+
+# The routines the app comes with (../training-ios, RoutineLibrary.swift): poster, name, length, exercises, filters.
+ROUTINES = [
+    ("huit-fois-vingt", "Huit fois vingt", "4 min", "Tabata. Fentes sautées et gainage", "libre court"),
+    ("cinq-par-cinq", "Cinq par cinq", "5 × 5", "Force. Squat, développé couché, rowing", "charge"),
+    ("chaque-minute", "Chaque minute", "12 min", "EMOM. Pompes et squats", "libre court"),
+    ("douze-minutes", "Douze minutes", "12 min", "AMRAP. Burpees, swings et squats", "charge court"),
+    ("souffle-court", "Souffle court", "10 min", "Tabata. Genoux hauts et corde à sauter", "libre court"),
+    ("lechelle", "L’échelle", "18 min", "Pyramide. Pompes et relevés de jambes", "libre"),
+    ("dix-minutes-de-calme", "Dix minutes de calme", "10 min", "Hanches, dos et épaules", "libre court"),
+    ("vingt-et-un", "Vingt et un, quinze, neuf", "15 min", "For time. Thrusters et tractions", "charge"),
+    ("ventre-solide", "Ventre solide", "7 min", "Tabata. Gainage, grimpeurs, relevés de jambes", "libre court"),
+    ("haut-du-corps", "Haut du corps", "3 blocs", "Force. Épaules, dos et dips", "charge"),
+    ("sept-minutes", "Sept minutes", "7 min", "AMRAP. Des burpees, c’est tout", "libre court"),
+    ("cent-pompes", "Cent pompes", "15 min", "For time. Au poids du corps", "libre"),
+]
+# The app's formats (WorkoutFormat.swift): name, length, what it asks for, then a session (RoutineLibrary.swift):
+# its name, its lines, and how it goes.
+FORMATS = [
+    ("tabata", "Tabata", "4 min", "De courts efforts à fond, suivis de repos plus courts encore.",
+     "Huit fois vingt", [("Fentes sautées", "20 s"), ("Repos", "10 s"), ("Gainage", "20 s"), ("Repos", "10 s")], "Huit efforts de 20 secondes en tout."),
+    ("amrap", "AMRAP", "12 min", "Le plus de tours possible avant la fin, à un rythme que tu peux tenir.",
+     "Douze minutes", [("Burpees", "10"), ("Swings", "15"), ("Squats", "20")], "Et tu recommences, jusqu’à la fin."),
+    ("emom", "EMOM", "12 min", "Un effort au début de chaque minute. Ce qui en reste sert de repos.",
+     "Chaque minute", [("Pompes", "12"), ("Squats", "15")], "Plus tu vas vite, plus tu te reposes."),
+    ("for-time", "For time", "15 min max", "Tout le travail, aussi vite que possible, avec de beaux mouvements.",
+     "Vingt et un, quinze, neuf", [("Thrusters", "21, 15, 9"), ("Tractions", "21, 15, 9")], "Ton temps est noté, pour le battre la prochaine fois."),
+    ("force", "Force", "5 × 5", "Des séries lourdes et de vrais repos.",
+     "Cinq par cinq", [("Squat arrière", "5 × 5"), ("Développé couché", "5 × 5"), ("Rowing barre", "5 × 5")], "Deux minutes de repos entre les séries."),
+    ("pyramide", "Pyramide", "18 min", "Une répétition de plus à chaque barreau, puis on redescend.",
+     "L’échelle", [("Pompes", "1 à 10, puis 10 à 1"), ("Relevés de jambes", "Autant")], "Le milieu est le plus dur. Après, ça descend."),
+    ("libre", "Libre", "À toi de voir", "Un chronomètre, et tu fais ce que tu veux.",
+     "Ce qui te tente", [("Un cours de yoga", ""), ("Une partie de hockey", ""), ("Une heure de grimpe", "")], "Tout compte, tout se note."),
+    ("calme", "Calme", "10 min", "Doucement, sans compter.",
+     "Dix minutes de calme", [("Hanches", "4 min"), ("Dos", "3 min"), ("Épaules", "3 min")], "Pour les jours où le corps dit non."),
+]
+EXERCISES = ["Squat arrière", "Tractions", "Burpees", "Soulevé de terre", "Pompes", "Corde à sauter", "Hip thrust", "Gainage", "Développé couché", "Swings",
+             "Fentes sautées", "Dips", "Rameur", "Développé militaire", "Grimpeurs", "Thrusters", "Rowing barre", "Relevés de jambes", "Squat avant", "Curls",
+             "Montées de genoux", "Presse à cuisses", "Squats", "Élévations latérales", "Fentes", "Tirage vertical"]
+APPS = [
+    ("Coutume", "https://coutume.app/fr/", "coutume-icon", "Tes habitudes, un jour à la fois"),
+    ("Arpente", "https://arpente.app/fr/", "arpente-icon", "Le journal de tes marches et randonnées"),
+    ("Porcom", "https://porcom.app/fr/", "porcom-logo", "Un petit journal pour tout ce que tu regardes"),
+    ("Reliure", "https://reliure.me/fr/", "reliure-icon-dark", "Le suivi de tes lectures"),
+]
+
+
+def versioned(html):
+    """Adds a file's fingerprint to its link, so a browser never keeps an old one."""
+    def stamp(match):
+        digest = hashlib.sha256((ROOT / match[2]).read_bytes()).hexdigest()[:8]
+        return f'{match[1]}{match[2]}?v={digest}"'
+    return re.sub(r'((?:href|src|poster)="(?:\.\./)*)(assets/(?:site\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
+
+
+def tiles():
+    return "\n".join(
+        f'<li class="tile" data-tags="{tags}"><div class="card"><img src="assets/routines/{slug}.jpg" width="720" height="720" alt="" loading="lazy"></div>'
+        f'<h3>{name}</h3><p>{moves}</p><span class="tag">{length}</span></li>' for slug, name, length, moves, tags in ROUTINES)
+
+
+def formats():
+    return "\n".join(
+        f'<li class="format{" on" if i == 0 else ""}"><h3><button type="button" aria-expanded="{"true" if i == 0 else "false"}" aria-controls="f-{slug}">'
+        f'<span class="f-name">{name}</span><span class="f-what">{words}</span><span class="f-long">{length}</span></button></h3>'
+        f'<div class="f-more" id="f-{slug}"><div><div class="f-in">'
+        f'<video src="assets/formats/{slug}.mp4" poster="assets/formats/{slug}.jpg" width="840" height="560" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>'
+        f'<p class="f-say">{words}</p><div class="f-eg"><h4>{session}</h4><ul>'
+        + "".join(f"<li>{move}<span>{amount}</span></li>" for move, amount in moves) +
+        f'</ul><p>{note}</p></div></div></div></div><i class="f-time" aria-hidden="true"></i></li>'
+        for i, (slug, name, length, words, session, moves, note) in enumerate(FORMATS))
+
+
+def exercises():
+    items = "".join(f"<li>{name}</li>" for name in EXERCISES)
+    return f'<div class="belt"><ul>{items}</ul><ul aria-hidden="true">{items}</ul></div>'
+
+
+def apps(up):
+    return "".join(f'<li><a href="{url}"><img src="{up}assets/apps/{icon}.png" width="28" height="28" alt="" loading="lazy">{name}</a></li>'
+                   for name, url, icon, words in APPS)
+
+
+def cta(small=False):
+    size = " small" if small else ""
+    if APP_STORE_ID:
+        label = "Obtenir l’app" if small else "Télécharger sur l’App Store"
+        return f'<a class="pill{size}" href="https://apps.apple.com/app/id{APP_STORE_ID}">{"" if small else APPLE}{label}</a>'
+    label = "Préviens-moi" if small else "Préviens-moi à la sortie"
+    return f'<a class="pill{size}" href="mailto:{EMAIL}?subject=Pr%C3%A9viens-moi%20%C3%A0%20la%20sortie%20de%20{quote(NAME)}">{label}{"" if small else ARROW}</a>'
+
+
+def typography(html):
+    """Non-breaking spaces of French, in the text only: never inside tags, scripts or styles."""
+    parts = re.split(r"(<script.*?</script>|<style.*?</style>|<[^>]+>)", html, flags=re.S)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r" ([?!:;»])", "\u00a0\\1", parts[i]).replace("« ", "«\u00a0")
+        parts[i] = re.sub(r"(\d) (?=(?:kg|min|s|h|séances|semaines)\b)", "\\1\u00a0", parts[i])
+    return "".join(parts)
+
+
+def schema():
+    app = {"@type": "MobileApplication", "@id": BASE_URL + "#app", "name": NAME, "description": PAGES[0][3],
+           "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": "fr", "url": BASE_URL,
+           "image": BASE_URL + "assets/og.png", "publisher": {"@id": BASE_URL + "#organization"}}
+    if APP_STORE_ID:
+        app["installUrl"] = f"https://apps.apple.com/app/id{APP_STORE_ID}"
+    return {"@context": "https://schema.org", "@graph": [
+        app,
+        {"@type": "FAQPage", "inLanguage": "fr", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ]},
+        {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
+    ]}
+
+
+def page(source, folder, title, description, crumb):
+    up = "../" * folder.count("/")
+    home = up or "./"
+    url = BASE_URL + folder
+    body = (ROOT / "src" / f"{source}.html").read_text()
+    if crumb:
+        body = (f'<main id="main" class="doc wrap">\n<nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="{home}">{NAME}</a> '
+                f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>')
+    banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
+    data = "" if crumb else f'\n  <script type="application/ld+json">{json.dumps(schema(), ensure_ascii=False)}</script>'
+    script = "" if crumb else f'\n  <script src="{up}assets/site.js" defer></script>'
+    def links(*items):
+        return "".join(f'<a class="chip" href="{home if crumb else ""}#{anchor}">{label}</a>' for anchor, label in items)
+
+    mark = (ROOT / "src/name.svg").read_text().strip()  # Drawn, so it fills the width whatever the font does.
+    soon = "Sur l’App Store" if APP_STORE_ID else "Bientôt sur l’App Store"
+
+    def foot(path, label):
+        return f'<a href="{up + path or "./"}"{' aria-current="page"' if path == folder else ""}>{label}</a>'
+
+    html = f"""<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content="{description}">
+  <link rel="canonical" href="{url}">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">{banner}
+  <link rel="icon" href="{up}assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="{up}assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="{up}assets/favicon-16x16.png">
+  <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+  <link rel="manifest" href="{up}site.webmanifest">
+  <link rel="preload" href="{up}assets/fonts/archivo-expanded-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{up}assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{up}assets/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{up}assets/site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{NAME}">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:image" content="{BASE_URL}assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ta routine de A à Z. Ou juste « jambes ».">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>document.documentElement.classList.add("js")</script>{data}
+</head>
+<body data-tone="white">
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="top">
+    <nav aria-label="Sections">{links(("toi", "Crinqué ou relax"), ("app", "L’app"))}</nav>
+    <p class="news"><a class="mini" href="{home}" tabindex="-1" aria-hidden="true">{NAME}</a><span class="on">{soon}</span><span>Crée tes routines de A à Z</span><span>{len(ROUTINES)} routines prêtes à lancer</span></p>
+    <nav aria-label="Aide">{links(("routines", "Routines"), ("questions", "Questions"))}{cta(small=True)}</nav>
+  </header>
+  <a class="mark" href="{home}" aria-label="{NAME}, accueil">{mark}</a>
+
+{body}
+
+  <footer class="foot" data-tone="gray"><div class="wrap">
+    <div class="foot-top">
+      <div><p class="foot-tag">Alors, tu as fait quoi aujourd’hui ?</p>{cta()}</div>
+      <nav aria-label="Pied de page"><h2>{NAME}</h2><ul><li>{foot("", "Accueil")}</li><li>{foot("assistance/", "Assistance")}</li><li>{foot("confidentialite/", "Confidentialité")}</li><li><a href="mailto:{EMAIL}">Nous écrire</a></li></ul></nav>
+      <nav aria-label="Des mêmes créateurs" class="apps"><h2>Des mêmes créateurs</h2><ul>{apps(up)}</ul></nav>
+    </div>
+    <p class="foot-end">Fait avec <span role="img" aria-label="amour">♥</span> par <a href="https://wibeset.ca">Wibeset</a>, au Canada.</p>
+  </div></footer>{script}
+</body>
+</html>
+"""
+    values = {"name": NAME, "email": EMAIL, "subject": quote(NAME), "updated": UPDATED, "up": up, "cta": cta(),
+              "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in FAQ)}
+    values |= {"tiles": tiles(), "formats": formats(), "exercises": exercises(), "count": str(len(ROUTINES))}
+    html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html)
+    target = ROOT / folder / "index.html"
+    target.parent.mkdir(exist_ok=True)
+    target.write_text(versioned(typography(html)))
+
+
+for entry in PAGES:
+    page(*entry)
+
+# GitHub serves 404.html at any depth: its styles are inside, its links absolute.
+not_found = (ROOT / "src" / "404.html").read_text()
+(ROOT / "404.html").write_text(typography(not_found.replace("{{home}}", urlsplit(BASE_URL).path).replace("{{name}}", NAME)))
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                  + "".join(f"  <url><loc>{BASE_URL}{p[1]}</loc></url>\n" for p in PAGES) + "</urlset>\n")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
+(ROOT / "site.webmanifest").write_text(json.dumps({
+    "name": NAME, "short_name": NAME, "start_url": "./", "display": "browser", "theme_color": "#ffffff", "background_color": "#ffffff",
+    "icons": [{"src": f"assets/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)]}, indent=2) + "\n")
+host = urlsplit(BASE_URL).hostname
+if host.endswith("github.io"):
+    (ROOT / "CNAME").unlink(missing_ok=True)
+else:
+    (ROOT / "CNAME").write_text(host + "\n")
+print(f"{len(PAGES)} pages for {BASE_URL}")

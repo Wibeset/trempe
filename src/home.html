@@ -1,0 +1,101 @@
+  <main id="main">
+    <section class="reel" id="reel" aria-label="Trempé en images">
+      <img id="still" src="{{up}}assets/video/fentes.jpg" width="1600" height="900" alt="">
+      <video id="film" src="{{up}}assets/video/fentes.mp4" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
+      <canvas class="room" width="1600" height="900" aria-hidden="true"></canvas>
+      <div class="flood" aria-hidden="true"></div>
+      <div class="words" aria-hidden="true"></div>
+      <canvas class="body" width="1600" height="900" aria-hidden="true"></canvas>
+      <div class="words edge" aria-hidden="true"></div>
+      <p class="say" aria-hidden="true"></p>
+      <button type="button" class="pill" id="try" aria-haspopup="dialog">Lancer un vrai Tabata<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+    </section>
+
+    <section class="wrap tout">
+      <h1>Ta routine de A&nbsp;à&nbsp;Z, ou juste «&nbsp;jambes&nbsp;». Un journal d’entraînement pour iPhone.</h1>
+      {{cta}}
+    </section>
+
+    <section id="toi" class="wrap block" aria-labelledby="you-h">
+      <div class="head"><h2 id="you-h">Crinqué ou relax ?</h2><p>Les deux ont leur place. Bâtis ta routine bloc par bloc, ou note ta séance d’une seule touche. Essaie, c’est interactif.</p></div>
+      <div class="sides">
+        <article class="side hard">
+          <h3>Pour les crinqués</h3>
+          <p>Crée tes propres routines, de A à Z. Empile les blocs, choisis les exercices, les séries, les charges et les repos.</p>
+          <div class="build" role="group" aria-label="Exemple de routine">
+            <div class="build-head"><strong>Mardi jambes</strong><span id="total" role="status"></span></div>
+            <div class="strip" aria-hidden="true"></div>
+            <ol id="blocks"></ol>
+            <div class="add" role="group" aria-label="Ajouter un bloc">
+              <button type="button" data-block="warm">Échauffement</button><button type="button" data-block="strength">Force</button><button type="button" data-block="tabata">Tabata</button><button type="button" data-block="amrap">AMRAP</button><button type="button" data-block="emom">EMOM</button>
+            </div>
+          </div>
+        </article>
+        <article class="side easy">
+          <h3>Pour y aller relax</h3>
+          <p>« J’ai fait des jambes », ça compte. Touche une zone et ta séance est notée. Pas de séries à compter, pas de charges à entrer.</p>
+          <div class="chips" role="group" aria-label="Zones travaillées"><button type="button" aria-pressed="true">Jambes</button><button type="button" aria-pressed="false">Dos</button><button type="button" aria-pressed="false">Pectoraux</button><button type="button" aria-pressed="false">Épaules</button><button type="button" aria-pressed="false">Bras</button><button type="button" aria-pressed="false">Ventre</button><button type="button" aria-pressed="false">Cardio</button><button type="button" aria-pressed="false">Mobilité</button><button type="button" aria-pressed="false">Tout le corps</button></div>
+          <div class="log"><strong>Aujourd’hui</strong><div id="today" aria-live="polite"><div class="row"><strong>Jambes</strong><span>C’est noté</span></div></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="app" class="wrap block" data-tone="coral" aria-labelledby="app-h">
+      <div class="head"><h2 id="app-h">Du premier bloc au bilan du mois</h2><p>Tu prépares ta séance, tu la fais avec le chrono, tu notes tes charges. Ton mois se remplit tout seul.</p></div>
+      <div class="diptych">
+        <div class="slides"><div class="slide on"><h3>Crée tes routines, de A à Z</h3><p>Force, Tabata, AMRAP, EMOM : mélange les blocs, change leur ordre, enregistre. La durée se calcule pendant que tu construis.</p></div><div class="slide"><h3>Un chrono qui se lit de loin</h3><p>Corail, tu travailles. Bleu, tu te reposes. Ça se comprend de l’autre bout du salon, à la voix ou avec des sons.</p></div><div class="slide"><h3>Ta barre, déjà calculée</h3><p>Ta dernière charge et les disques à mettre, dessinés pour toi. Tes records sont gardés, en kilos ou en livres.</p></div><div class="slide"><h3>Ton mois, d’un coup d’œil</h3><p>Chaque séance grossit son jour, les petites comme les grosses. Le prochain jalon est toujours en vue.</p></div></div>
+        <div class="media"><div class="shot builder on"><img src="{{up}}assets/screens/builder.webp" width="750" height="1631" alt="La création de la routine Mardi jambes, en 4 blocs : échauffement, squat arrière, Tabata et retour au calme" loading="lazy"></div><div class="shot tabata"><img src="{{up}}assets/screens/tabata.webp" width="750" height="1631" alt="Un Tabata en cours : 17 secondes d’effort restantes, tour 5 sur 8" loading="lazy"></div><div class="shot strength"><img src="{{up}}assets/screens/strength.webp" width="750" height="1631" alt="Squat arrière à 80 kg, avec les disques à mettre sur la barre" loading="lazy"></div><div class="shot progress"><img src="{{up}}assets/screens/progress.webp" width="750" height="1631" alt="Le mois de décembre : 21 séances et leur calendrier" loading="lazy"></div>
+          <button type="button" class="round" id="show-pause" aria-label="Mettre le carrousel en pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M9 6v12M15 6v12"/><path class="p2" d="M9 6.5v11l9-5.5z"/></svg></button>
+          <div class="dots"><button type="button" aria-label="Crée tes routines, de A à Z" aria-current=true><i></i></button><button type="button" aria-label="Un chrono qui se lit de loin"><i></i></button><button type="button" aria-label="Ta barre, déjà calculée"><i></i></button><button type="button" aria-label="Ton mois, d’un coup d’œil"><i></i></button></div></div>
+      </div>
+      <div class="head sub"><h2>Huit formats au programme</h2><p>Chacun a son rythme : à fond, au long cours ou tout doux. Touche un format pour voir une séance.</p></div>
+      <ul class="formats" id="formats">
+{{formats}}
+      </ul>
+      <div class="head sub"><h2>26 exercices, et les tiens</h2><p>Pioche dans la liste en bâtissant ta routine. Il en manque un ? Écris son nom, c’est tout.</p></div>
+      {{exercises}}
+    </section>
+
+    <section class="wrap block purpose" data-tone="white" aria-labelledby="huge">
+      <div class="label"><p>L’idée</p></div>
+      <h2 class="huge" id="huge"><span class="w1" style="--from:9">Bouge.</span> <span class="w2" style="--from:-7">C’est déjà</span> <span class="w3" style="--from:12">noté.</span></h2>
+      <p class="note n1">Une grosse séance préparée depuis dimanche ou dix minutes entre deux réunions : les deux vont dans le même journal.</p>
+      <p class="note n2">Tu manques d’idées ? {{name}} regarde ce que tu as fait dernièrement et te propose la routine qui manque.</p>
+    </section>
+
+    <section id="routines" class="wrap block" data-tone="white" aria-labelledby="routines-h">
+      <div class="head"><h2 id="routines-h"><span id="count">{{count}} routines prêtes à lancer</span></h2><p>Pour les jours où tu n’as pas envie de planifier. Choisis-en une et pars.</p>
+        <div class="tabs" role="group" aria-label="Filtrer les routines">
+          <button type="button" data-tag="" aria-pressed="true">Toutes</button><button type="button" data-tag="libre" aria-pressed="false">Sans matériel</button><button type="button" data-tag="court" aria-pressed="false">Moins de 15 min</button><button type="button" data-tag="charge" aria-pressed="false">Avec matériel</button>
+        </div></div>
+      <ul class="tiles">
+{{tiles}}
+      </ul>
+    </section>
+
+    <section class="wrap block private" data-tone="black" aria-labelledby="private-h">
+      <div class="head"><h2 id="private-h">Ton journal t’appartient</h2></div>
+      <p class="fill" id="fill">Pas de compte, pas de pub, pas de serveur. Ton journal reste sur ton iPhone, et tu l’exportes quand tu veux.</p>
+      <a class="pill" href="confidentialite/">Lire la politique<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </section>
+
+    <section id="questions" class="wrap block" data-tone="black" aria-labelledby="faq-h">
+      <div class="head"><h2 id="faq-h">Questions fréquentes</h2><p>Tu ne trouves pas ta réponse ? <a href="assistance/">Écris-nous.</a></p></div>
+      <div class="faq">
+{{faq}}
+      </div>
+    </section>
+  </main>
+
+  <dialog id="timer" class="effort" aria-label="Chrono Tabata">
+    <div class="t-top">
+      <button type="button" class="t-round" id="t-close" aria-label="Fermer le chrono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <p><strong id="t-turn"></strong><br><span id="t-left"></span></p>
+      <button type="button" class="t-round" id="t-sound" aria-label="Sons" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="mute" d="M4 4l16 16"/></svg></button>
+    </div>
+    <p id="t-phase" role="status"></p>
+    <p id="t-count" aria-hidden="true"></p>
+    <div class="t-now"><p id="t-move"></p><p id="t-next"></p></div>
+    <div class="t-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="t-act"><button type="button" id="t-pause">Pause</button><div id="t-end" hidden>{{cta}}</div></div>
+  </dialog>
