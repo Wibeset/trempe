@@ -54,6 +54,7 @@ WORDS = {
     "others_say": "Ces chronos viennent de {{name}}, un journal d’entraînement pour iPhone. Dans l’app, tu les enchaînes dans une même routine, et chaque séance est notée.",
     "see_app": "Découvrir l’app",
     "start": "Lancer le chrono",
+    "length": "Durée",
     "timer": "Chrono",
     "close": "Fermer le chrono",
     "sounds": "Sons",
@@ -224,8 +225,9 @@ def setup(words, mode):
                 f'<input id="s-{name}" name="{name}" type="number" inputmode="numeric" value="{value}" min="{low}" max="{high}" step="{step}">{button("+", words["more"], 1)}</div></div>')
     first = ",".join(str(item[1]) for item in TIMERS[mode])
     sets = "".join(f'<button type="button" data-set="{value}" aria-pressed="{str(value == first).lower()}">{label}</button>' for label, value in words["sets"][mode])
-    return (f'<form class="setup" novalidate>\n<div class="fields">{"".join(field(*item) for item in TIMERS[mode])}</div>\n'
-            f'<div class="go"><button type="button" class="pill" id="try" data-mode="{mode}" aria-haspopup="dialog">{words["start"]}{ARROW}</button><p id="total" role="status"></p></div>\n'
+    return (f'<form class="setup" novalidate>\n<p class="length"><span>{words["length"]}</span><output id="total"></output></p>\n<div class="rhythm" aria-hidden="true"></div>\n'
+            f'<button type="button" class="pill" id="try" data-mode="{mode}" aria-haspopup="dialog">{words["start"]}{ARROW}</button>\n'
+            f'<div class="fields">{"".join(field(*item) for item in TIMERS[mode])}</div>\n'
             f'<div class="tabs" role="group" aria-label="{words["ready_made"]}">{sets}</div>\n</form>')
 
 
@@ -297,7 +299,7 @@ def page(language, source, path, title, description, crumb):
     url = BASE_URL + folder
     body = (ROOT / "src" / language["folder"] / f"{source}.html").read_text()
     if crumb:
-        body = (f'<main id="main" class="doc wrap">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
+        body = (f'<main id="main" class="doc wrap{" tool" if source in TIMERS else ""}">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
                 f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>{"\n" + dialog(words) if source in TIMERS else ""}')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
     graph = timer_schema(language, url, title, description, crumb) if source in TIMERS else None if crumb else schema(language)

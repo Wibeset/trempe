@@ -279,17 +279,30 @@ body[data-tone="white"] .foot { --fg: var(--ink); }
 .doc h3 { margin-top: 24px; font-size: 20px; line-height: 1.3; font-weight: 500; }
 .doc > h3 + p { margin-top: 6px; }
 .doc > ol { margin-top: 14px; padding-left: 22px; list-style: decimal; }
-.doc > .setup { max-width: none; margin-top: 32px; padding: clamp(20px, 3vw, 40px); background: var(--ink); color: #fff; --fg: #fff; --bg: var(--ink); }
-.fields { display: flex; flex-wrap: wrap; gap: 28px clamp(24px, 4vw, 56px); }
-.field { flex: 0 1 300px; }
-.field label { font-size: 16px; }
-.field > div { display: flex; align-items: center; gap: 4px; margin-top: 8px; }
-.field button { flex: none; width: 48px; height: 48px; padding: 0; border: 0; background: #323237; font-size: 24px; line-height: 1; transition: background-color 0.3s ease, color 0.3s ease; }
-.field button:hover { background: var(--coral); color: var(--ink); }
-.field input { width: 100%; min-width: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 900 clamp(44px, 5vw, 72px)/1.1 var(--black); letter-spacing: -0.045em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.tool h1 { font-size: clamp(52px, 7.4vw, 128px); }
+.tool h2 { font: 400 clamp(32px, 3vw, 46px)/1.05 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.tool > .setup { container-type: inline-size; max-width: none; margin-top: 28px; padding: clamp(20px, 2.2vw, 32px); background: var(--coral); color: var(--ink); --fg: var(--ink); --bg: var(--coral); }
+.length span { display: block; font-size: 16px; }
+.length output { display: block; margin-top: 4px; font: 900 calc(118cqw / var(--n, 4))/1 var(--black); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rhythm { display: flex; align-items: flex-end; gap: 2px; height: 44px; margin-block: 14px 20px; }
+.rhythm i { flex: 1 1 0; min-width: 0; height: 100%; background: var(--ink); }
+.rhythm .pause { height: 28%; opacity: 0.45; }
+.setup .pill { width: 100%; min-height: 64px; justify-content: space-between; background: var(--ink); color: #fff; font-size: 20px; }
+.setup .pill:hover { scale: 1; background: #fff; color: var(--ink); }
+.fields { margin-top: 20px; }
+.field { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 8px; border-bottom: 1px solid rgb(11 11 12 / 0.3); }
+.field label { font-size: 16px; line-height: 1.3; }
+.field > div { flex: none; display: flex; align-items: center; width: 190px; }
+.field button { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: rgb(11 11 12 / 0.12); font-size: 24px; line-height: 1; transition: background-color 0.3s ease, color 0.3s ease; }
+.field button:hover { background: var(--ink); color: #fff; }
+.field input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 900 32px/1.2 var(--black); letter-spacing: -0.045em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .field input::-webkit-inner-spin-button, .field input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.setup .tabs { margin-top: 32px; gap: 10px 6px; }
-.go { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 32px; }
+.setup .tabs { margin-top: 20px; gap: 10px 6px; }
+@media (min-width: 1041px) {
+.tool { display: grid; grid-template-columns: minmax(0, 1fr) 40%; column-gap: clamp(40px, 6vw, 96px); align-items: start; }
+.tool > * { grid-column: 1; }
+.tool > .setup { grid-area: 1 / 2 / span 60 / 3; position: sticky; top: 64px; margin-top: 0; }
+}
 #t-end .soon { background: var(--flood); }
 .others, .try-them { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; }
 .try-them { margin-top: 28px; }
@@ -369,12 +382,6 @@ html { scroll-padding-top: 88px; }
 .tiles { grid-template-columns: 1fr 1fr; gap: 28px 0; }
 .reel > .pill { padding: 0 20px; font-size: 16px; gap: 10px; }
 .tile { grid-template-columns: 1fr; }
-.doc > .setup { margin-top: 24px; }
-.fields { gap: 10px; }
-.field { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.field > div { flex: 0 0 196px; margin: 0; }
-.field input { font-size: 32px; }
-.go { margin-top: 24px; }
 .tile h3 { font-size: 18px; line-height: 1.25; }
 .tile .tag { grid-area: auto; justify-self: start; margin-top: 8px; }
 .tile p { font-size: 16px; }
@@ -414,13 +421,15 @@ html { scroll-behavior: auto; }
   </header>
   <a class="mark" href="../" aria-label="Trempé, home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5292 664" aria-hidden="true"><path style="--i:0" d="M219 664L219 290L0 290L0 148L623 148L623 290L404 290L404 664Z"/><path style="--i:1" d="M936 664L936 148L1383 148Q1440 148 1479 172Q1518 196 1537 235Q1557 274 1557 319Q1557 370 1534 411Q1511 451 1467 475L1569 664L1359 664L1281 502L1121 502L1121 664ZM1121 374L1317 374Q1338 374 1353 362Q1367 348 1367 325Q1367 309 1360 298Q1353 287 1343 282Q1332 276 1317 276L1121 276Z"/><path style="--i:2" d="M1881 664L1881 148L2432 148L2432 276L2067 276L2067 343L2382 343L2382 464L2067 464L2067 536L2438 536L2438 664Z"/><path style="--i:3" d="M2750 664L2750 148L3041 148L3105 337Q3111 352 3117 374Q3123 394 3129 415Q3134 435 3138 450L3143 450Q3147 436 3153 416Q3158 397 3165 376Q3171 354 3177 337L3241 148L3523 148L3523 664L3338 664L3338 439Q3338 420 3338 398Q3338 375 3339 353Q3340 332 3340 316L3334 316Q3329 333 3322 356Q3314 379 3308 401Q3300 423 3294 439L3213 664L3049 664L2968 439Q2960 415 2952 392Q2944 368 2938 348Q2932 328 2928 316L2922 316Q2923 328 2924 348Q2924 368 2924 392Q2924 415 2924 439L2924 664Z"/><path style="--i:4" d="M3835 664L3835 148L4250 148Q4301 148 4340 171Q4379 194 4401 235Q4422 275 4422 328Q4422 383 4401 424Q4378 466 4339 488Q4300 511 4250 511L4020 511L4020 664ZM4020 382L4198 382Q4227 382 4241 369Q4254 356 4254 329Q4254 311 4248 300Q4242 288 4230 282Q4217 276 4198 276L4020 276Z"/><path style="--i:5" d="M4735 664L4735 148L5286 148L5286 276L4921 276L4921 343L5236 343L5236 464L4921 464L4921 536L5292 536L5292 664ZM4921 100L5007 0L5188 0L5188 4L5055 100Z"/></svg></a>
 
-<main id="main" class="doc wrap">
+<main id="main" class="doc wrap tool">
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Trempé</a> <span aria-hidden="true">›</span> <span aria-current="page">Tabata timer</span></nav>
 <h1>Tabata timer</h1>
 <p class="lede">Twenty seconds of work, ten of rest, eight times. Press start, or set your own times.</p>
 <form class="setup" novalidate>
+<p class="length"><span>Length</span><output id="total"></output></p>
+<div class="rhythm" aria-hidden="true"></div>
+<button type="button" class="pill" id="try" data-mode="tabata" aria-haspopup="dialog">Start the timer<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
 <div class="fields"><div class="field"><label for="s-work">Work, in seconds</label><div><button type="button" data-step="-1" aria-label="Less : Work, in seconds">−</button><input id="s-work" name="work" type="number" inputmode="numeric" value="20" min="5" max="300" step="5"><button type="button" data-step="1" aria-label="More : Work, in seconds">+</button></div></div><div class="field"><label for="s-rest">Rest, in seconds</label><div><button type="button" data-step="-1" aria-label="Less : Rest, in seconds">−</button><input id="s-rest" name="rest" type="number" inputmode="numeric" value="10" min="5" max="300" step="5"><button type="button" data-step="1" aria-label="More : Rest, in seconds">+</button></div></div><div class="field"><label for="s-rounds">Rounds</label><div><button type="button" data-step="-1" aria-label="Less : Rounds">−</button><input id="s-rounds" name="rounds" type="number" inputmode="numeric" value="8" min="1" max="40" step="1"><button type="button" data-step="1" aria-label="More : Rounds">+</button></div></div></div>
-<div class="go"><button type="button" class="pill" id="try" data-mode="tabata" aria-haspopup="dialog">Start the timer<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button><p id="total" role="status"></p></div>
 <div class="tabs" role="group" aria-label="Ready-made settings"><button type="button" data-set="20,10,8" aria-pressed="true">Classic 20/10</button><button type="button" data-set="15,15,8" aria-pressed="false">Beginner 15/15</button><button type="button" data-set="40,20,8" aria-pressed="false">Longer 40/20</button></div>
 </form>
 <h2>How to use this Tabata timer</h2>
@@ -480,6 +489,6 @@ html { scroll-behavior: auto; }
     </div>
     <p class="foot-end">Made with <span role="img" aria-label="love">♥</span> by <a href="https://wibeset.ca">Wibeset</a>, in Canada.</p>
   </div></footer>
-  <script src="../assets/timer.js?v=e196d807" defer></script>
+  <script src="../assets/timer.js?v=288956c1" defer></script>
 </body>
 </html>

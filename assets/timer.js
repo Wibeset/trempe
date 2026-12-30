@@ -13,7 +13,7 @@
       soon: "Dans quelques secondes", thenWork: (s) => `Ensuite, ${s} s d’effort`, last: "Dernier tour",
       thenRest: (s, move) => move ? `Ensuite, repos ${s} s puis ${move.toLowerCase()}` : `Ensuite, repos ${s} s`,
       emom: "Fini avant le signal ? Repose-toi.", amrap: "Touche « + 1 tour » à la fin de chaque tour.",
-      pause: "Pause", resume: "Reprendre", total: (time) => `Durée : ${time}`, score: (tours, time) => `${tours} en ${time}`,
+      pause: "Pause", resume: "Reprendre", score: (tours, time) => `${tours} en ${time}`,
     },
     en: {
       tours: (n) => `${n} round${n === 1 ? "" : "s"}`, minutes: (time) => time.endsWith(":00") ? `${parseInt(time)} minute${parseInt(time) > 1 ? "s" : ""}` : time,
@@ -23,7 +23,7 @@
       soon: "In a few seconds", thenWork: (s) => `Next, ${s} s of work`, last: "Last round",
       thenRest: (s, move) => move ? `Next, ${s} s rest then ${move.toLowerCase()}` : `Next, ${s} s rest`,
       emom: "Done before the beep? Rest.", amrap: "Tap “+ 1 round” at the end of each round.",
-      pause: "Pause", resume: "Resume", total: (time) => `Length: ${time}`, score: (tours, time) => `${tours} in ${time}`,
+      pause: "Pause", resume: "Resume", score: (tours, time) => `${tours} in ${time}`,
     },
   }[document.documentElement.lang.slice(0, 2)];
 
@@ -45,7 +45,20 @@
     const read = () => {
       const now = Object.fromEntries(fields.map((field) => [field.name, fit(field, +field.value)]));
       plan = mode === "tabata" ? now : mode === "emom" ? { work: now.every, rest: 0, rounds: now.rounds } : { work: 60, rest: 0, rounds: now.minutes };
-      write("#total", T.total(clock(length())));
+      const total = clock(length());
+      write("#total", total);
+      $("#total").style.setProperty("--n", total.length);
+      // The session drawn: an effort, a rest, an effort…
+      $(".rhythm").replaceChildren(...Array.from({ length: plan.rounds }, (_, i) => {
+        const parts = [["work", plan.work]];
+        if (plan.rest && i < plan.rounds - 1) parts.push(["pause", plan.rest]);
+        return parts.map(([name, seconds]) => {
+          const part = document.createElement("i");
+          part.className = name;
+          part.style.flexGrow = seconds;
+          return part;
+        });
+      }).flat());
       for (const set of sets) set.setAttribute("aria-pressed", String(set.dataset.set === fields.map((field) => now[field.name]).join(",")));
       return now;
     };

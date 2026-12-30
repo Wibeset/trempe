@@ -44,6 +44,7 @@ WORDS = {
     "others_say": "These timers come from {{name}}, a workout journal for iPhone. In the app, you chain them in one routine, and every session is logged.",
     "see_app": "See the app",
     "start": "Start the timer",
+    "length": "Length",
     "timer": "Timer",
     "close": "Close the timer",
     "sounds": "Sounds",
