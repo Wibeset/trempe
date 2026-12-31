@@ -61,7 +61,7 @@ WORDS = {
     "point": ",",
     "care": "Échauffe-toi quelques minutes avant. Si tu as une blessure ou un problème de santé, parles-en à un professionnel. Arrête si un mouvement te fait mal.",
     "what_is": "{{name}} est un journal d’entraînement et un créateur de routines pour iPhone, conçu par Wibeset, au Québec. {{trial}} séances pour tout essayer, puis un seul achat, sans abonnement.",
-    "by": "Par <a href=\"https://wibeset.ca\">Wibeset</a>, qui conçoit {{name}}. Publié le {date}.",
+    "by": "Par <a href=\"https://wibeset.ca\">Wibeset</a>, qui conçoit {{name}}.<br>Publié le {date}.",
     "months": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
     "date": "{day} {month} {year}",
     "colon": "\u00a0: ",

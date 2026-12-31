@@ -23,13 +23,15 @@
 @font-face { font-family: "Instrument Serif"; font-display: swap; src: url("../../assets/fonts/instrument-serif-latin.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("../../assets/fonts/instrument-serif-italic-latin.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url("../../assets/fonts/instrument-sans-latin.woff2") format("woff2"); }
+@font-face { font-family: "Serif Meanwhile"; size-adjust: 82.7%; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Tinos"); }
+@font-face { font-family: "Sans Meanwhile"; size-adjust: 100.3%; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); }
 :root {
 color-scheme: light;
 --ink: #0b0b0c;
 --coral: #ff4d2e;
 --gray: #e9e9ea;
---sans: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
---serif: "Instrument Serif", "Times New Roman", serif;
+--sans: "Instrument Sans", "Sans Meanwhile", "Helvetica Neue", Helvetica, sans-serif;
+--serif: "Instrument Serif", "Serif Meanwhile", "Times New Roman", serif;
 --black: "Archivo Black Wide", "Arial Black", Impact, sans-serif;
 --out: cubic-bezier(0.22, 1, 0.36, 1);
 --edge: clamp(8px, 1vw, 20px);
@@ -480,7 +482,7 @@ html { scroll-behavior: auto; }
 <nav class="breadcrumb" aria-label="Fil d’Ariane"><a href="../">Trempé</a> <span aria-hidden="true">›</span> <span aria-current="page">AMRAP, EMOM ou Tabata ?</span></nav>
 <h1>AMRAP, EMOM ou Tabata ?</h1>
 <p class="lede">Peu de temps et envie de tout donner : Tabata. Tu pars toujours trop vite : EMOM. Tu préfères avancer à ton rythme : AMRAP.</p>
-<p class="byline">Par <a href="https://wibeset.ca">Wibeset</a>, qui conçoit Trempé. Publié le <time datetime="2026-12-30">30 décembre 2026</time>.</p>
+<p class="byline">Par <a href="https://wibeset.ca">Wibeset</a>, qui conçoit Trempé.<br>Publié le <time datetime="2026-12-30">30 décembre 2026</time>.</p>
 
 <h2>Les trois en un coup d’œil</h2>
 <div class="table" tabindex="0" role="region" aria-label="Comparaison des trois formats"><table class="versus" role="table">

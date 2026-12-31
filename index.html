@@ -23,13 +23,15 @@
 @font-face { font-family: "Instrument Serif"; font-display: swap; src: url("assets/fonts/instrument-serif-latin.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Serif"; font-style: italic; font-display: swap; src: url("assets/fonts/instrument-serif-italic-latin.woff2") format("woff2"); }
 @font-face { font-family: "Instrument Sans"; font-weight: 400 700; font-stretch: 75% 100%; font-display: swap; src: url("assets/fonts/instrument-sans-latin.woff2") format("woff2"); }
+@font-face { font-family: "Serif Meanwhile"; size-adjust: 82.7%; src: local("Times New Roman"), local("TimesNewRomanPSMT"), local("Liberation Serif"), local("Tinos"); }
+@font-face { font-family: "Sans Meanwhile"; size-adjust: 100.3%; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); }
 :root {
 color-scheme: light;
 --ink: #0b0b0c;
 --coral: #ff4d2e;
 --gray: #e9e9ea;
---sans: "Instrument Sans", "Helvetica Neue", Helvetica, sans-serif;
---serif: "Instrument Serif", "Times New Roman", serif;
+--sans: "Instrument Sans", "Sans Meanwhile", "Helvetica Neue", Helvetica, sans-serif;
+--serif: "Instrument Serif", "Serif Meanwhile", "Times New Roman", serif;
 --black: "Archivo Black Wide", "Arial Black", Impact, sans-serif;
 --out: cubic-bezier(0.22, 1, 0.36, 1);
 --edge: clamp(8px, 1vw, 20px);

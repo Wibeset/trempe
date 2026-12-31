@@ -57,7 +57,7 @@ WORDS = {
     "point": ".",
     "care": "Warm up for a few minutes first. If you have an injury or a health condition, talk to a health professional. Stop if a move hurts.",
     "what_is": "{{name}} is a workout journal and routine builder for iPhone, made by Wibeset, in Québec, Canada. {{trial}} sessions to try everything, then a single purchase, no subscription.",
-    "by": "By <a href=\"https://wibeset.ca\">Wibeset</a>, makers of {{name}}. Published {date}.",
+    "by": "By <a href=\"https://wibeset.ca\">Wibeset</a>, makers of {{name}}.<br>Published {date}.",
     "months": "January February March April May June July August September October November December".split(),
     "date": "{month} {day}, {year}",
     "colon": ": ",
