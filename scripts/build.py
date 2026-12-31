@@ -49,9 +49,16 @@ WORDS = {
     "nav": (("toi", "Crinqué ou relax"), ("app", "L’app")),
     "nav_help": (("routines", "Routines"), ("questions", "Questions")),
     "home_label": "accueil",
-    "timers": "Chronos gratuits",
-    "other_timers": "Les autres chronos",
-    "others_say": "Ces chronos viennent de {{name}}, un journal d’entraînement pour iPhone. Dans l’app, tu les enchaînes dans une même routine, et chaque séance est notée.",
+    "timers": "Outils et guides",
+    "other_timers": "Aussi gratuits",
+    "others_say": "Ces outils viennent de {{name}}, un journal d’entraînement pour iPhone. Dans l’app, tu enchaînes les chronos dans une même routine, l’écran te montre les disques à mettre, et chaque séance est notée.",
+    "total": "Poids total, barre comprise",
+    "bar": "Barre",
+    "plates": "Disques de ton gym",
+    "unit": "Unité",
+    "units": (("kg", "Kilos"), ("lb", "Livres")),
+    "load": ("Total", "De chaque côté"),
+    "point": ",",
     "see_app": "Découvrir l’app",
     "start": "Lancer le chrono",
     "length": "Durée",
@@ -85,6 +92,12 @@ PAGES = [
      "Un minuteur EMOM gratuit, sans pub ni inscription. Choisis le nombre de tours et leur durée : un signal sonore au début de chaque minute.", "Minuteur EMOM"),
     ("amrap", "minuteur-amrap/", f"Minuteur AMRAP en ligne, avec compteur de tours : {NAME}",
      "Un minuteur AMRAP gratuit, sans pub ni inscription. Choisis la durée, touche l’écran à chaque tour et vois ton résultat à la fin.", "Minuteur AMRAP"),
+    ("choisir", "amrap-emom-ou-tabata/", f"AMRAP, EMOM ou Tabata : lequel choisir ? {NAME}",
+     "AMRAP, EMOM et Tabata comparés : durée, repos, intensité et à qui chacun convient. Avec une courte séance de chaque et son chrono gratuit.", "AMRAP, EMOM ou Tabata ?"),
+    ("sans-materiel", "seances-sans-materiel/", f"6 séances sans matériel de moins de 15 minutes : {NAME}",
+     "Six séances au poids du corps, de 4 à 12 minutes, sans matériel. Les mouvements, une version plus facile et un chrono gratuit déjà réglé.", "Séances sans matériel"),
+    ("disques", "calculateur-de-disques/", f"Calculateur de disques en kg et en lb, gratuit : {NAME}",
+     "Écris un poids et vois quels disques mettre de chaque côté de la barre, en kilos ou en livres. Change la barre et enlève les disques que ton gym n’a pas.", "Calculateur de disques"),
     ("assistance", "assistance/", f"Assistance : {NAME}",
      f"Une question sur {NAME}, tes routines ou ton journal ? Les réponses, et comment nous écrire.", "Assistance"),
     ("confidentialite", "confidentialite/", f"Confidentialité : {NAME}",
@@ -170,7 +183,7 @@ def versioned(html):
     def stamp(match):
         digest = hashlib.sha256((ROOT / match[2]).read_bytes()).hexdigest()[:8]
         return f'{match[1]}{match[2]}?v={digest}"'
-    return re.sub(r'((?:href|src|srcset|poster)="(?:\.\./)*)(assets/(?:(?:site|timer)\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
+    return re.sub(r'((?:href|src|srcset|poster)="(?:\.\./)*)(assets/(?:(?:site|timer|plates)\.(?:css|js)|(?:video|routines|formats)/[\w.-]+))"', stamp, html)
 
 
 def styles(up):
@@ -214,6 +227,42 @@ TIMERS = {
     "emom": (("rounds", 12, 1, 60, 1), ("every", 60, 15, 300, 15)),
     "amrap": (("minutes", 12, 1, 60, 1),),
 }
+GUIDES = {"choisir": "2026-12-30", "sans-materiel": "2026-12-30"}  # The articles, with the day each was published.
+TOOLS = (*TIMERS, "disques")  # The pages with a panel.
+
+# The bar and the plates of each unit, as in the app (Load.swift). plates.js has its own copy.
+BARS = {"kg": (20, (25, 20, 15, 10, 5, 2.5, 1.25), (40, 60, 80, 100, 120, 140, 160, 180, 200)),
+        "lb": (45, (45, 35, 25, 10, 5, 2.5), (95, 135, 155, 185, 205, 225, 275, 315, 405))}
+
+
+def loads(words, unit):
+    """The usual weights and their plates, the heaviest first."""
+    bar, plates, totals = BARS[unit]
+    rows = ""
+    for total in totals:
+        side, on = (total - bar) / 2, []
+        for plate in plates:
+            while side >= plate:
+                on.append(f"{plate:g}")
+                side -= plate
+        assert side == 0, total
+        rows += f'<tr><th scope="row">{total} {unit}</th><td>{(" + ".join(on)).replace(".", words["point"])}</td></tr>'
+    return f'<div class="table"><table class="loads"><thead><tr><th scope="col">{words["load"][0]}</th><th scope="col">{words["load"][1]}</th></tr></thead><tbody>{rows}</tbody></table></div>'
+
+
+def plates(words):
+    def button(sign, word, way, label):
+        return f'<button type="button" data-step="{way}" aria-label="{word} : {label}">{sign}</button>'
+    def number(name, label, value):
+        return (f'{button("−", words["less"], -1, label)}<input id="p-{name}" name="{name}" type="number" inputmode="decimal" step="any" min="0" value="{value}">'
+                f'{button("+", words["more"], 1, label)}')
+    units = "".join(f'<button type="button" data-unit="{unit}" aria-pressed="{str(unit == "kg").lower()}">{label}</button>' for unit, label in words["units"])
+    return (f'<form class="setup plates" novalidate>\n<div class="tabs" role="group" aria-label="{words["unit"]}">{units}</div>\n'
+            f'<label for="p-weight">{words["total"]}, <span class="p-unit">kg</span></label>\n<div class="weight">{number("weight", words["total"], 100)}</div>\n'
+            f'<div class="barbell" aria-hidden="true"><div id="p-bar-picture"></div></div>\n'
+            f'<div role="status"><p class="side-says"><strong id="p-side"></strong> <span id="p-each"></span></p><p id="p-note"></p></div>\n'
+            f'<div class="fields"><div class="field"><label for="p-bar">{words["bar"]}, <span class="p-unit">kg</span></label><div>{number("bar", words["bar"], 20)}</div></div></div>\n'
+            f'<p class="rack" id="p-rack">{words["plates"]}</p>\n<div class="tabs" id="p-plates" role="group" aria-labelledby="p-rack"></div>\n</form>')
 
 
 def setup(words, mode):
@@ -260,7 +309,7 @@ def typography(html, french=True):
     for i in range(0, len(parts), 2):
         if french:
             parts[i] = re.sub(r" ([?!:;»])", "\u00a0\\1", parts[i]).replace("« ", "«\u00a0")
-        parts[i] = re.sub(r"(\d) (?=(?:kg|min|s|h|séances|semaines|sessions|weeks)\b)", "\\1\u00a0", parts[i])
+        parts[i] = re.sub(r"(\d) (?=(?:kg|lb|min|s|h|séances|semaines|sessions|weeks)\b)", "\\1\u00a0", parts[i])
     return "".join(parts)
 
 
@@ -276,6 +325,15 @@ def schema(language):
         {"@type": "FAQPage", "inLanguage": code, "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in language["faq"]]},
         {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
+    ]}
+
+
+def guide_schema(language, url, title, description, crumb, day):
+    organization = {"@id": BASE_URL + "#organization"}
+    return {"@context": "https://schema.org", "@graph": [
+        {"@type": "Article", "@id": url + "#article", "headline": crumb, "description": description, "url": url, "mainEntityOfPage": url, "inLanguage": language["code"],
+         "datePublished": day, "image": BASE_URL + "assets/" + language["words"]["og_image"], "author": organization, "publisher": organization},
+        *timer_schema(language, url, title, description, crumb)["@graph"][1:],
     ]}
 
 
@@ -299,14 +357,16 @@ def page(language, source, path, title, description, crumb):
     url = BASE_URL + folder
     body = (ROOT / "src" / language["folder"] / f"{source}.html").read_text()
     if crumb:
-        body = (f'<main id="main" class="doc wrap{" tool" if source in TIMERS else ""}">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
+        body = (f'<main id="main" class="doc wrap{" tool" if source in TOOLS else " guide" if source in GUIDES else ""}">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
                 f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>{"\n" + dialog(words) if source in TIMERS else ""}')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
-    graph = timer_schema(language, url, title, description, crumb) if source in TIMERS else None if crumb else schema(language)
+    graph = timer_schema(language, url, title, description, crumb) if source in TOOLS else guide_schema(language, url, title, description, crumb, GUIDES[source]) if source in GUIDES else None if crumb else schema(language)
     data = f'\n  <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>' if graph else ""
     script = "" if crumb else f'\n  <script src="{up}assets/site.js" defer></script>'
     if source in TIMERS or not crumb:
         script += f'\n  <script src="{up}assets/timer.js" defer></script>'
+    if source == "disques":
+        script += f'\n  <script src="{up}assets/plates.js" defer></script>'
     def links(*items):
         return "".join(f'<a class="chip" href="{home if crumb else ""}#{anchor}">{label}</a>' for anchor, label in items)
 
@@ -372,8 +432,8 @@ def page(language, source, path, title, description, crumb):
   <footer class="foot" data-tone="gray"><div class="wrap">
     <div class="foot-top">
       <div><p class="foot-tag">{words["tagline"]}</p>{cta(words)}</div>
-      <nav aria-label="{words["timers"]}"><h2>{words["timers"]}</h2><ul>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"] if p[0] in TIMERS)}</ul></nav>
-      <nav aria-label="{words["footer"]}"><h2>{NAME}</h2><ul><li>{foot("", words["home"])}</li>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"][1:] if p[0] not in TIMERS)}<li><a href="mailto:{EMAIL}">{words["write"]}</a></li><li>{switch()}</li></ul></nav>
+      <nav aria-label="{words["timers"]}"><h2>{words["timers"]}</h2><ul>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"] if p[0] in TOOLS or p[0] in GUIDES)}</ul></nav>
+      <nav aria-label="{words["footer"]}"><h2>{NAME}</h2><ul><li>{foot("", words["home"])}</li>{"".join(f"<li>{foot(p[1], p[4])}</li>" for p in language["pages"][1:] if p[0] not in TOOLS and p[0] not in GUIDES)}<li><a href="mailto:{EMAIL}">{words["write"]}</a></li><li>{switch()}</li></ul></nav>
       <nav aria-label="{words["makers"]}" class="apps"><h2>{words["makers"]}</h2><ul>{apps(up, language["apps"])}</ul></nav>
     </div>
     <p class="foot-end">{words["made"]}</p>
@@ -384,9 +444,12 @@ def page(language, source, path, title, description, crumb):
     values = {"name": NAME, "email": EMAIL, "trial": str(TRIAL), "subject": quote(NAME), "updated": words["updated"], "up": up, "home": home, "cta": cta(words),
               "faq": "\n".join(f'<details class="qa"><summary>{q}</summary><p>{a}</p></details>' for q, a in language["faq"])}
     values |= {"tiles": tiles(up, language["routines"]), "formats": formats(up, language["formats"]), "exercises": exercises(language["exercises"]), "count": str(len(ROUTINES)), "dialog": dialog(words)}
-    timers = "".join(f'<a class="chip" href="{back}{p[1]}">{p[4]}</a>' for p in language["pages"] if p[0] in TIMERS and p[0] != source)
+    def chips(*names):
+        return "".join(f'<a class="chip" href="{back}{p[1]}">{p[4]}</a>' for p in language["pages"] if p[0] in names and p[0] != source)
+    timers = chips(*TIMERS)
+    values |= {"arrow": ARROW, "plates": plates(words), "loads_kg": loads(words, "kg"), "loads_lb": loads(words, "lb")}
     values |= {"timers": timers, "setup": setup(words, source) if source in TIMERS else "",
-               "others": f'<h2>{words["other_timers"]}</h2>\n<p class="others">{timers}</p>\n<p>{words["others_say"]} <a href="{home}">{words["see_app"]}</a></p>'}
+               "others": f'<h2>{words["other_timers"]}</h2>\n<p class="others">{chips(*TOOLS, *GUIDES)}</p>\n<p>{words["others_say"]} <a href="{home}">{words["see_app"]}</a></p>'}
     html = re.sub(r"\{\{([\w:-]+)\}\}", lambda m: values[m[1]], html).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL))  # The words may hold the name too.
     target = ROOT / folder / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -404,6 +467,24 @@ not_found = (ROOT / "src" / "404.html").read_text()
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                   + "".join(f"  <url><loc>{BASE_URL}{folder}</loc></url>\n" for folder in folders) + "</urlset>\n")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
+
+
+def llms():
+    """llms.txt: what the site holds, in plain Markdown, for the assistants that read it. In English, with the French pages listed."""
+    def entries(language, wanted):
+        return "\n".join(f'- [{crumb or NAME}]({BASE_URL}{language["folder"]}{path}): {about}' for source, path, _, about, crumb in language["pages"] if wanted(source))
+    first, others = LANGUAGES[0], LANGUAGES[1:]
+    parts = [f"# {NAME}", f"> {first['pages'][0][3]}",
+             f"{NAME} is made by Wibeset, in Canada. " + ("It is on the App Store." if APP_STORE_ID else "It is coming soon to the App Store.") +
+             f" People log {TRIAL} sessions to try everything, then it is a single purchase, never a subscription. No account, no server, no ads.",
+             "## Free tools\n\n" + entries(first, lambda s: s in TOOLS), "## Guides\n\n" + entries(first, lambda s: s in GUIDES),
+             "## The app\n\n" + entries(first, lambda s: s not in TOOLS and s not in GUIDES),
+             "## Questions about the app\n\n" + "\n\n".join(f"### {q}\n\n{a}" for q, a in first["faq"])]
+    parts += [f"## {other['label']}\n\n" + entries(other, lambda s: True) for other in others]
+    return "\n\n".join(parts).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL)).replace("screens on this page", "screens on the site") + "\n"
+
+
+(ROOT / "llms.txt").write_text(llms())
 (ROOT / "site.webmanifest").write_text(json.dumps({
     "name": NAME, "short_name": NAME, "start_url": "./", "display": "browser", "theme_color": "#ffffff", "background_color": "#ffffff",
     "icons": [{"src": f"assets/icon-{s}.png", "sizes": f"{s}x{s}", "type": "image/png"} for s in (192, 512)]}, indent=2) + "\n")

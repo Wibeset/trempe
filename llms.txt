@@ -1,0 +1,75 @@
+# Trempé
+
+> Build your workout routines from A to Z, or just log “legs”. Tabata, AMRAP and EMOM timers, 12 ready-made routines and your progress, on iPhone.
+
+Trempé is made by Wibeset, in Canada. It is coming soon to the App Store. People log 25 sessions to try everything, then it is a single purchase, never a subscription. No account, no server, no ads.
+
+## Free tools
+
+- [Tabata timer](https://trempeapp.com/tabata-timer/): A free Tabata timer with no ads and no sign-up. Set the work, rest and rounds, and read it from across the room. Classic 20/10, 8 rounds by default.
+- [EMOM timer](https://trempeapp.com/emom-timer/): A free EMOM timer with no ads and no sign-up. Choose your rounds and how long each one lasts, and hear a beep every minute on the minute.
+- [AMRAP timer](https://trempeapp.com/amrap-timer/): A free AMRAP timer with no ads and no sign-up. Choose your minutes, tap at every round and see your score at the end.
+- [Plate calculator](https://trempeapp.com/plate-calculator/): Type a weight and see which plates go on each side of the bar, in pounds or kilos. Change the bar and remove the plates your gym doesn’t have.
+
+## Guides
+
+- [AMRAP, EMOM or Tabata?](https://trempeapp.com/amrap-emom-or-tabata/): AMRAP, EMOM and Tabata compared: length, rest, intensity and who each one suits. With a short session of each to try, and its free timer.
+- [No-equipment workouts](https://trempeapp.com/no-equipment-workouts/): Six bodyweight workouts from 4 to 12 minutes, with no equipment. The moves, an easier version of each, and a free timer already set.
+
+## The app
+
+- [Trempé](https://trempeapp.com/): Build your workout routines from A to Z, or just log “legs”. Tabata, AMRAP and EMOM timers, 12 ready-made routines and your progress, on iPhone.
+- [Support](https://trempeapp.com/support/): A question about Trempé, your routines or your journal? Find the answers, and how to reach us.
+- [Privacy](https://trempeapp.com/privacy/): Trempé has no account and no server: your workouts stay on your iPhone. Here are the details.
+- [Terms](https://trempeapp.com/terms/): The terms of use of Trempé: the trial, the single purchase, your health and your data.
+
+## Questions about the app
+
+### Can I create my own routines?
+
+Yes, from A to Z. You put blocks together (warm-up, strength, Tabata, AMRAP, EMOM, cool-down), choose the exercises, sets, weights and rests, and arrange them in any order you like.
+
+### I don’t want to count anything. Is it for me?
+
+Yes. Tap “Legs” and it’s logged. It counts as much as anything else: for your week, your calendar and your milestones.
+
+### I’m a beginner. Where do I start?
+
+The first time you open the app, you choose how many times a week you want to move and whether you have equipment. Trempé then suggests routines you can do.
+
+### Do I need equipment?
+
+No. Eight of the twelve included routines need nothing at all. If you have weights, there’s plenty for you too.
+
+### Can I try it before buying?
+
+Yes. You log 25 sessions to try everything. After that it’s a single purchase, never a subscription. Without it, the timers stay free and your journal stays readable and exportable. Refunds are handled by Apple.
+
+### Is my data private?
+
+Yes. There’s no account, no server and no advertising. Your journal is saved on your iPhone and we never receive it.
+
+### What if I change iPhones?
+
+Trempé doesn’t sync with iCloud at the moment. Your journal is part of your iPhone’s backup and comes back when you restore it.
+
+### Can I get my data out?
+
+Yes, at any time. The journal exports to a CSV file, which opens in Numbers or Excel.
+
+### Which devices does it run on, and in what language?
+
+On iPhone, with iOS 18 or later. The app will be available in English and French at launch. The screens on the site show the French version.
+
+## Français
+
+- [Trempé](https://trempeapp.com/fr/): Crée tes routines d’entraînement de A à Z, ou note simplement « jambes ». Chronos Tabata, AMRAP et EMOM, 12 routines prêtes et tes progrès, sur iPhone.
+- [Minuteur Tabata](https://trempeapp.com/fr/minuteur-tabata/): Un minuteur Tabata gratuit, sans pub ni inscription. Règle l’effort, le repos et les tours, et lis le chrono de loin. 20/10, 8 tours par défaut.
+- [Minuteur EMOM](https://trempeapp.com/fr/minuteur-emom/): Un minuteur EMOM gratuit, sans pub ni inscription. Choisis le nombre de tours et leur durée : un signal sonore au début de chaque minute.
+- [Minuteur AMRAP](https://trempeapp.com/fr/minuteur-amrap/): Un minuteur AMRAP gratuit, sans pub ni inscription. Choisis la durée, touche l’écran à chaque tour et vois ton résultat à la fin.
+- [AMRAP, EMOM ou Tabata ?](https://trempeapp.com/fr/amrap-emom-ou-tabata/): AMRAP, EMOM et Tabata comparés : durée, repos, intensité et à qui chacun convient. Avec une courte séance de chaque et son chrono gratuit.
+- [Séances sans matériel](https://trempeapp.com/fr/seances-sans-materiel/): Six séances au poids du corps, de 4 à 12 minutes, sans matériel. Les mouvements, une version plus facile et un chrono gratuit déjà réglé.
+- [Calculateur de disques](https://trempeapp.com/fr/calculateur-de-disques/): Écris un poids et vois quels disques mettre de chaque côté de la barre, en kilos ou en livres. Change la barre et enlève les disques que ton gym n’a pas.
+- [Assistance](https://trempeapp.com/fr/assistance/): Une question sur Trempé, tes routines ou ton journal ? Les réponses, et comment nous écrire.
+- [Confidentialité](https://trempeapp.com/fr/confidentialite/): Trempé n’a ni compte ni serveur : tes entraînements restent sur ton iPhone. Voici le détail.
+- [Conditions](https://trempeapp.com/fr/conditions/): Les conditions d’utilisation de Trempé : l’essai, l’achat unique, ta santé et tes données.

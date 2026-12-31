@@ -279,8 +279,8 @@ body[data-tone="white"] .foot { --fg: var(--ink); }
 .doc h3 { margin-top: 24px; font-size: 20px; line-height: 1.3; font-weight: 500; }
 .doc > h3 + p { margin-top: 6px; }
 .doc > ol { margin-top: 14px; padding-left: 22px; list-style: decimal; }
-.tool h1 { font-size: clamp(52px, 7.4vw, 128px); }
-.tool h2 { font: 400 clamp(32px, 3vw, 46px)/1.05 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
+.tool h1, .guide h1 { font-size: clamp(52px, 7.4vw, 128px); }
+.tool h2, .guide h2 { font: 400 clamp(32px, 3vw, 46px)/1.05 var(--serif); letter-spacing: -0.015em; text-wrap: balance; }
 .tool > .setup { container-type: inline-size; max-width: none; margin-top: 28px; padding: clamp(20px, 2.2vw, 32px); background: var(--coral); color: var(--ink); --fg: var(--ink); --bg: var(--coral); }
 .length span { display: block; font-size: 16px; }
 .length output { display: block; margin-top: 4px; font: 900 calc(118cqw / var(--n, 4))/1 var(--black); letter-spacing: -0.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -303,6 +303,41 @@ body[data-tone="white"] .foot { --fg: var(--ink); }
 .tool > * { grid-column: 1; }
 .tool > .setup { grid-area: 1 / 2 / span 60 / 3; position: sticky; top: 64px; margin-top: 0; }
 }
+.plates > label { display: block; margin-top: 20px; font-size: 16px; }
+.plates > .tabs:first-child { margin-top: 0; }
+.weight { display: flex; align-items: center; gap: 8px; }
+.weight input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 900 min(23cqw, 128px)/1.1 var(--black); letter-spacing: -0.045em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.weight input::-webkit-inner-spin-button, .weight input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.weight button { flex: none; width: 52px; height: 52px; padding: 0; border: 0; background: rgb(11 11 12 / 0.12); font-size: 26px; line-height: 1; transition: background-color 0.3s ease, color 0.3s ease; }
+.weight button:hover { background: var(--ink); color: #fff; }
+.barbell { position: relative; height: 150px; margin-top: 8px; }
+.barbell::before { content: ""; position: absolute; inset: calc(50% - 8px) 0; background: var(--ink); }
+.barbell::after { content: ""; position: absolute; left: 11%; top: calc(50% - 20px); width: 10px; height: 40px; background: var(--ink); }
+#p-bar-picture { position: absolute; z-index: 1; inset: 0 5% 0 calc(11% + 12px); display: flex; align-items: center; gap: 2px; }
+#p-bar-picture i { flex: 0 1 52px; min-width: 0; display: grid; place-items: center; overflow: hidden; border: 2px solid var(--ink); background: #fff; color: var(--ink); font-size: 16px; font-style: normal; font-weight: 600; letter-spacing: 0; }
+#p-bar-picture .heavy { background: var(--ink); color: #fff; }
+#p-bar-picture.many i { writing-mode: vertical-rl; font-size: 14px; }
+.side-says { margin-top: 14px; line-height: 1.3; }
+.side-says strong { font: 900 26px/1.15 var(--black); letter-spacing: -0.03em; }
+#p-note { margin-top: 4px; min-height: 1.55em; font-size: 16px; }
+.rack { margin-top: 18px; font-size: 16px; }
+.setup.plates .rack + .tabs { margin-top: 10px; }
+.rack + .tabs button { min-width: 44px; justify-content: center; }
+.rack + .tabs [aria-pressed="false"] { text-decoration: line-through; }
+.table { margin-top: 20px; overflow-x: auto; }
+.table table { width: 100%; min-width: 600px; border-collapse: collapse; font-size: 16px; line-height: 1.4; text-align: left; }
+.table .loads { min-width: 0; font-variant-numeric: tabular-nums; }
+.table th, .table td { padding: 12px 16px 12px 0; border-bottom: 1px solid rgb(11 11 12 / 0.2); vertical-align: top; font-weight: 400; }
+.table th { font-weight: 600; }
+.table thead :is(td, th) { border-color: var(--ink); }
+.doc > p > .pill { margin-top: 6px; }
+.sessions { display: grid; gap: clamp(48px, 6vw, 88px); margin-top: 48px; }
+.doc > .sessions { max-width: 1080px; }
+.sessions article { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+.sessions img { width: 100%; height: auto; }
+.sessions h2 { margin-top: 0; }
+.sessions p, .sessions ul { margin-top: 14px; }
+.sessions ul { padding-left: 22px; list-style: disc; }
 #t-end .soon { background: var(--flood); }
 .others, .try-them { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; }
 .try-them { margin-top: 28px; }
@@ -372,6 +407,8 @@ html { scroll-padding-top: 88px; }
 .huge { font-size: 27vw; padding-block: 16px 32px; }
 .note { max-width: none; padding: 0 0 18px; }
 .foot-top { grid-template-columns: 1fr 1fr; }
+.sessions article { grid-template-columns: minmax(0, 1fr); }
+.sessions img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 0; }
 .foot-top > div { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
@@ -462,9 +499,9 @@ html { scroll-behavior: auto; }
 <h3>Est-ce que je peux en faire plus d’un ?</h3>
 <p>Oui. Repose-toi une minute ou deux, change de mouvements et relance le chrono. Un seul, bien fait, est déjà une vraie séance.</p>
 
-<h2>Les autres chronos</h2>
-<p class="others"><a class="chip" href="../minuteur-emom/">Minuteur EMOM</a><a class="chip" href="../minuteur-amrap/">Minuteur AMRAP</a></p>
-<p>Ces chronos viennent de Trempé, un journal d’entraînement pour iPhone. Dans l’app, tu les enchaînes dans une même routine, et chaque séance est notée. <a href="../">Découvrir l’app</a></p>
+<h2>Aussi gratuits</h2>
+<p class="others"><a class="chip" href="../minuteur-emom/">Minuteur EMOM</a><a class="chip" href="../minuteur-amrap/">Minuteur AMRAP</a><a class="chip" href="../amrap-emom-ou-tabata/">AMRAP, EMOM ou Tabata ?</a><a class="chip" href="../seances-sans-materiel/">Séances sans matériel</a><a class="chip" href="../calculateur-de-disques/">Calculateur de disques</a></p>
+<p>Ces outils viennent de Trempé, un journal d’entraînement pour iPhone. Dans l’app, tu enchaînes les chronos dans une même routine, l’écran te montre les disques à mettre, et chaque séance est notée. <a href="../">Découvrir l’app</a></p>
 
 </main>
   <dialog id="timer" class="effort" aria-label="Chrono">
@@ -483,7 +520,7 @@ html { scroll-behavior: auto; }
   <footer class="foot" data-tone="gray"><div class="wrap">
     <div class="foot-top">
       <div><p class="foot-tag">Alors, tu as fait quoi aujourd’hui ?</p><span class="soon">Bientôt disponible</span></div>
-      <nav aria-label="Chronos gratuits"><h2>Chronos gratuits</h2><ul><li><a href="../minuteur-tabata/" aria-current="page">Minuteur Tabata</a></li><li><a href="../minuteur-emom/">Minuteur EMOM</a></li><li><a href="../minuteur-amrap/">Minuteur AMRAP</a></li></ul></nav>
+      <nav aria-label="Outils et guides"><h2>Outils et guides</h2><ul><li><a href="../minuteur-tabata/" aria-current="page">Minuteur Tabata</a></li><li><a href="../minuteur-emom/">Minuteur EMOM</a></li><li><a href="../minuteur-amrap/">Minuteur AMRAP</a></li><li><a href="../amrap-emom-ou-tabata/">AMRAP, EMOM ou Tabata ?</a></li><li><a href="../seances-sans-materiel/">Séances sans matériel</a></li><li><a href="../calculateur-de-disques/">Calculateur de disques</a></li></ul></nav>
       <nav aria-label="Pied de page"><h2>Trempé</h2><ul><li><a href="../">Accueil</a></li><li><a href="../assistance/">Assistance</a></li><li><a href="../confidentialite/">Confidentialité</a></li><li><a href="../conditions/">Conditions</a></li><li><a href="mailto:hello@wibeset.ca">Nous écrire</a></li><li><a href="../../tabata-timer/" lang="en" hreflang="en">English</a></li></ul></nav>
       <nav aria-label="Des mêmes créateurs" class="apps"><h2>Des mêmes créateurs</h2><ul><li><a href="https://coutume.app/fr/"><img src="../../assets/apps/coutume-icon.png" width="28" height="28" alt="" loading="lazy">Coutume</a></li><li><a href="https://arpente.app/fr/"><img src="../../assets/apps/arpente-icon.png" width="28" height="28" alt="" loading="lazy">Arpente</a></li><li><a href="https://porcom.app/fr/"><img src="../../assets/apps/porcom-logo.png" width="28" height="28" alt="" loading="lazy">Porcom</a></li><li><a href="https://reliure.me/fr/"><img src="../../assets/apps/reliure-icon-dark.png" width="28" height="28" alt="" loading="lazy">Reliure</a></li><li><a href="https://dernierverre.app/fr/"><img src="../../assets/apps/dernierverre-icon.png" width="28" height="28" alt="" loading="lazy">Dernier Verre</a></li><li><a href="https://makearesu.me/fr"><img src="../../assets/apps/makearesume-icon.png" width="28" height="28" alt="" loading="lazy">Make a resume</a></li></ul></nav>
     </div>

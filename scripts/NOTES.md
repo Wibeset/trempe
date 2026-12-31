@@ -6,7 +6,7 @@ languages at launch; its screens here are still the French ones, and the English
 
 ```
 src/                 The words of each page, and the sharing image. The French pages are in src/fr/
-assets/              site.css, site.js, timer.js, fonts, icons, the film, the routines' photos, screens
+assets/              site.css, site.js, timer.js, plates.js, fonts, icons, the film, the routines' photos, screens
 scripts/build.py     Writes the pages (Python's standard library only). Its settings are at the top
 scripts/english.py   The English words of the lists, the frame and the titles
 scripts/capture-screens.sh   Captures the app's screens in a simulator of its own
@@ -55,6 +55,11 @@ and one colour: coral, with black, white and gray.
   Each has something to touch, a small routine builder and the quick log. Nothing is stored.
 - **The timers** (`tabata`, `emom`, `amrap` in `src/`) share `assets/timer.js` with the home page. `TIMERS` in `build.py` holds
   their fields. Their settings live in the page's address, nothing is stored.
+- **The plate calculator** (`disques` in `src/`) uses `assets/plates.js`. Its plates, bar and order follow the app's `Load.swift`;
+  `BARS` in `build.py` writes the tables of usual loads.
+- **The guides** (`choisir`, `sans-materiel`) are listed in `GUIDES` with their publication day. Their sessions follow
+  `RoutineLibrary.swift` and `FormatGuide.swift`, and their buttons open a timer already set.
+- **`llms.txt`** is written by the build from the pages' titles, their descriptions and the FAQ.
 - **« Lancer un vrai Tabata »** starts four minutes which follow the clock, beep, and keep the screen on where
   the browser allows it.
 - The routines come from the app's `RoutineLibrary.swift`: keep `ROUTINES` in `build.py` in step.
