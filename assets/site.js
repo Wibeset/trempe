@@ -46,7 +46,7 @@ const seenIn = (item, action, options) => new IntersectionObserver((entries) => 
       target.classList.add("in");
     }
   }, { rootMargin: "0px 0px -8% 0px" });
-  for (const group of [".tout > *", ".side", ".diptych > *", ".note", ".tile", ".private .pill", ".qa", ".foot-top > *"]) {
+  for (const group of [".side", ".diptych > *", ".note", ".tile", ".private .pill", ".qa", ".foot-top > *"]) {
     $$(group).forEach((item, i) => {
       item.classList.add("rv");
       item.style.setProperty("--wait", `${(i % 4) * 0.08}s`);

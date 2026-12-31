@@ -59,7 +59,15 @@ WORDS = {
     "units": (("kg", "Kilos"), ("lb", "Livres")),
     "load": ("Total", "De chaque côté"),
     "point": ",",
-    "see_app": "Découvrir l’app",
+    "care": "Échauffe-toi quelques minutes avant. Si tu as une blessure ou un problème de santé, parles-en à un professionnel. Arrête si un mouvement te fait mal.",
+    "what_is": "{{name}} est un journal d’entraînement et un créateur de routines pour iPhone, conçu par Wibeset, au Québec. {{trial}} séances pour tout essayer, puis un seul achat, sans abonnement.",
+    "by": "Par <a href=\"https://wibeset.ca\">Wibeset</a>, qui conçoit {{name}}. Publié le {date}.",
+    "months": "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split(),
+    "date": "{day} {month} {year}",
+    "colon": "\u00a0: ",
+    "no_script": "Active JavaScript dans ton navigateur pour utiliser cet outil.",
+    "h1": {"disques": "Calculateur de disques pour barre de musculation"},
+    "see_app": "Découvrir le journal d’entraînement {{name}}",
     "start": "Lancer le chrono",
     "length": "Durée",
     "timer": "Chrono",
@@ -84,20 +92,20 @@ WORDS = {
 
 PAGES = [
     # source, folder, title, description, breadcrumb
-    ("home", "", f"{NAME} : journal d’entraînement et créateur de routines pour iPhone",
+    ("home", "", f"{NAME} : journal d’entraînement et routines sur iPhone",
      "Crée tes routines d’entraînement de A à Z, ou note simplement « jambes ». Chronos Tabata, AMRAP et EMOM, 12 routines prêtes et tes progrès, sur iPhone.", ""),
     ("tabata", "minuteur-tabata/", f"Minuteur Tabata en ligne, gratuit et sans pub : {NAME}",
      "Un minuteur Tabata gratuit, sans pub ni inscription. Règle l’effort, le repos et les tours, et lis le chrono de loin. 20/10, 8 tours par défaut.", "Minuteur Tabata"),
     ("emom", "minuteur-emom/", f"Minuteur EMOM en ligne, gratuit et sans pub : {NAME}",
      "Un minuteur EMOM gratuit, sans pub ni inscription. Choisis le nombre de tours et leur durée : un signal sonore au début de chaque minute.", "Minuteur EMOM"),
     ("amrap", "minuteur-amrap/", f"Minuteur AMRAP en ligne, avec compteur de tours : {NAME}",
-     "Un minuteur AMRAP gratuit, sans pub ni inscription. Choisis la durée, touche l’écran à chaque tour et vois ton résultat à la fin.", "Minuteur AMRAP"),
+     "Un minuteur AMRAP gratuit, sans pub ni inscription. Choisis la durée, touche « + 1 tour » à chaque tour et vois ton résultat à la fin.", "Minuteur AMRAP"),
     ("choisir", "amrap-emom-ou-tabata/", f"AMRAP, EMOM ou Tabata : lequel choisir ? {NAME}",
      "AMRAP, EMOM et Tabata comparés : durée, repos, intensité et à qui chacun convient. Avec une courte séance de chaque et son chrono gratuit.", "AMRAP, EMOM ou Tabata ?"),
     ("sans-materiel", "seances-sans-materiel/", f"6 séances sans matériel de moins de 15 minutes : {NAME}",
      "Six séances au poids du corps, de 4 à 12 minutes, sans matériel. Les mouvements, une version plus facile et un chrono gratuit déjà réglé.", "Séances sans matériel"),
-    ("disques", "calculateur-de-disques/", f"Calculateur de disques en kg et en lb, gratuit : {NAME}",
-     "Écris un poids et vois quels disques mettre de chaque côté de la barre, en kilos ou en livres. Change la barre et enlève les disques que ton gym n’a pas.", "Calculateur de disques"),
+    ("disques", "calculateur-de-disques/", f"Calculateur de disques pour barre de musculation : {NAME}",
+     "Écris un poids et vois quels disques mettre de chaque côté de la barre, en kg ou en lb. Gratuit, avec ta barre et les disques de ton gym.", "Calculateur de disques"),
     ("assistance", "assistance/", f"Assistance : {NAME}",
      f"Une question sur {NAME}, tes routines ou ton journal ? Les réponses, et comment nous écrire.", "Assistance"),
     ("confidentialite", "confidentialite/", f"Confidentialité : {NAME}",
@@ -125,7 +133,7 @@ ROUTINES = [
     ("cinq-par-cinq", "Cinq par cinq", "5 × 5", "Force. Squat, développé couché, rowing", "charge"),
     ("chaque-minute", "Chaque minute", "12 min", "EMOM. Pompes et squats", "libre court"),
     ("douze-minutes", "Douze minutes", "12 min", "AMRAP. Burpees, swings et squats", "charge court"),
-    ("souffle-court", "Souffle court", "10 min", "Tabata. Genoux hauts et corde à sauter", "libre court"),
+    ("souffle-court", "Souffle court", "10 min", "Tabata. Montées de genoux et corde à sauter", "libre court"),
     ("lechelle", "L’échelle", "18 min", "Pyramide. Pompes et relevés de jambes", "libre"),
     ("dix-minutes-de-calme", "Dix minutes de calme", "10 min", "Hanches, dos et épaules", "libre court"),
     ("vingt-et-un", "Vingt et un, quinze, neuf", "15 min", "For time. Thrusters et tractions", "charge"),
@@ -195,7 +203,7 @@ def styles(up):
 
 def tiles(up, routines):
     return "\n".join(
-        f'<li class="tile" data-tags="{tags}"><div class="card"><img src="{up}assets/routines/{slug}.jpg" width="720" height="720" alt="" loading="lazy"></div>'
+        f'<li class="tile" data-tags="{tags}"><div class="card"><img src="{up}assets/routines/{slug}.webp" width="720" height="720" alt="" loading="lazy"></div>'
         f'<h3>{name}</h3><p>{moves}</p><span class="tag">{length}</span></li>' for slug, name, length, moves, tags in routines)
 
 
@@ -252,15 +260,15 @@ def loads(words, unit):
 
 def plates(words):
     def button(sign, word, way, label):
-        return f'<button type="button" data-step="{way}" aria-label="{word} : {label}">{sign}</button>'
+        return f'<button type="button" data-step="{way}" aria-label="{word}{words["colon"]}{label}">{sign}</button>'
     def number(name, label, value):
         return (f'{button("−", words["less"], -1, label)}<input id="p-{name}" name="{name}" type="number" inputmode="decimal" step="any" min="0" value="{value}">'
                 f'{button("+", words["more"], 1, label)}')
     units = "".join(f'<button type="button" data-unit="{unit}" aria-pressed="{str(unit == "kg").lower()}">{label}</button>' for unit, label in words["units"])
-    return (f'<form class="setup plates" novalidate>\n<div class="tabs" role="group" aria-label="{words["unit"]}">{units}</div>\n'
+    return (f'<form class="setup plates" novalidate>\n<noscript><p>{words["no_script"]}</p></noscript>\n<div class="tabs" role="group" aria-label="{words["unit"]}">{units}</div>\n'
             f'<label for="p-weight">{words["total"]}, <span class="p-unit">kg</span></label>\n<div class="weight">{number("weight", words["total"], 100)}</div>\n'
             f'<div class="barbell" aria-hidden="true"><div id="p-bar-picture"></div></div>\n'
-            f'<div role="status"><p class="side-says"><strong id="p-side"></strong> <span id="p-each"></span></p><p id="p-note"></p></div>\n'
+            f'<div role="status"><p class="side-says"><strong id="p-side">25 + 15</strong> <span id="p-each">kg {words["load"][1].lower()}</span></p><p id="p-note"></p></div>\n'
             f'<div class="fields"><div class="field"><label for="p-bar">{words["bar"]}, <span class="p-unit">kg</span></label><div>{number("bar", words["bar"], 20)}</div></div></div>\n'
             f'<p class="rack" id="p-rack">{words["plates"]}</p>\n<div class="tabs" id="p-plates" role="group" aria-labelledby="p-rack"></div>\n</form>')
 
@@ -269,12 +277,15 @@ def setup(words, mode):
     def field(name, value, low, high, step):
         label = words["fields"][name]
         def button(sign, word, way):
-            return f'<button type="button" data-step="{way}" aria-label="{word} : {label}">{sign}</button>'
+            return f'<button type="button" data-step="{way}" aria-label="{word}{words["colon"]}{label}">{sign}</button>'
         return (f'<div class="field"><label for="s-{name}">{label}</label><div>{button("−", words["less"], -1)}'
                 f'<input id="s-{name}" name="{name}" type="number" inputmode="numeric" value="{value}" min="{low}" max="{high}" step="{step}">{button("+", words["more"], 1)}</div></div>')
+    now = {item[0]: item[1] for item in TIMERS[mode]}
+    seconds = (now["rounds"] * (now["work"] + now["rest"]) - now["rest"] if mode == "tabata" else now["rounds"] * now["every"] if mode == "emom" else now["minutes"] * 60)
+    total = f"{seconds // 60}:{seconds % 60:02}"  # Written here too, so nothing moves when the script arrives.
     first = ",".join(str(item[1]) for item in TIMERS[mode])
     sets = "".join(f'<button type="button" data-set="{value}" aria-pressed="{str(value == first).lower()}">{label}</button>' for label, value in words["sets"][mode])
-    return (f'<form class="setup" novalidate>\n<p class="length"><span>{words["length"]}</span><output id="total"></output></p>\n<div class="rhythm" aria-hidden="true"></div>\n'
+    return (f'<form class="setup" novalidate>\n<noscript><p>{words["no_script"]}</p></noscript>\n<p class="length"><span>{words["length"]}</span><output id="total" style="--n:{len(total)}">{total}</output></p>\n<div class="rhythm" aria-hidden="true"></div>\n'
             f'<button type="button" class="pill" id="try" data-mode="{mode}" aria-haspopup="dialog">{words["start"]}{ARROW}</button>\n'
             f'<div class="fields">{"".join(field(*item) for item in TIMERS[mode])}</div>\n'
             f'<div class="tabs" role="group" aria-label="{words["ready_made"]}">{sets}</div>\n</form>')
@@ -313,26 +324,32 @@ def typography(html, french=True):
     return "".join(parts)
 
 
+# The same identity as on wibeset.ca, so both sites speak of one maker.
+ORGANIZATION = {"@type": "Organization", "@id": "https://wibeset.ca/#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL,
+                "logo": "https://wibeset.ca/android-chrome-512x512.png", "sameAs": ["https://github.com/Wibeset"]}
+
+
 def schema(language):
     code, words, url = language["code"], language["words"], BASE_URL + language["folder"]
     app = {"@type": "MobileApplication", "@id": BASE_URL + "#app", "name": NAME, "description": language["pages"][0][3],
            "operatingSystem": "iOS 18", "applicationCategory": "HealthApplication", "inLanguage": ["en", "fr"], "url": url,
-           "image": BASE_URL + "assets/" + words["og_image"], "publisher": {"@id": BASE_URL + "#organization"}}
+           "image": BASE_URL + "assets/" + words["og_image"], "publisher": {"@id": ORGANIZATION["@id"]}}
     if APP_STORE_ID:
         app["installUrl"] = f"https://apps.apple.com/app/id{APP_STORE_ID}"
     return {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": BASE_URL + "#website", "name": NAME, "url": BASE_URL, "inLanguage": ["en", "fr"], "publisher": {"@id": ORGANIZATION["@id"]}},
         app,
         {"@type": "FAQPage", "inLanguage": code, "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in language["faq"]]},
-        {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
+        ORGANIZATION,
     ]}
 
 
 def guide_schema(language, url, title, description, crumb, day):
-    organization = {"@id": BASE_URL + "#organization"}
+    organization = {"@id": ORGANIZATION["@id"]}
     return {"@context": "https://schema.org", "@graph": [
         {"@type": "Article", "@id": url + "#article", "headline": crumb, "description": description, "url": url, "mainEntityOfPage": url, "inLanguage": language["code"],
-         "datePublished": day, "image": BASE_URL + "assets/" + language["words"]["og_image"], "author": organization, "publisher": organization},
+         "datePublished": day, "dateModified": day, "image": BASE_URL + "assets/" + language["words"]["og_image"], "author": organization, "publisher": organization},
         *timer_schema(language, url, title, description, crumb)["@graph"][1:],
     ]}
 
@@ -342,10 +359,10 @@ def timer_schema(language, url, title, description, crumb):
     return {"@context": "https://schema.org", "@graph": [
         {"@type": "WebApplication", "@id": url + "#timer", "name": crumb, "description": description, "url": url, "inLanguage": language["code"],
          "applicationCategory": "HealthApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": True,
-         "publisher": {"@id": BASE_URL + "#organization"}},
+         "publisher": {"@id": ORGANIZATION["@id"]}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": NAME, "item": home}, {"@type": "ListItem", "position": 2, "name": crumb, "item": url}]},
-        {"@type": "Organization", "@id": BASE_URL + "#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": EMAIL},
+        ORGANIZATION,
     ]}
 
 
@@ -356,9 +373,13 @@ def page(language, source, path, title, description, crumb):
     home = back or "./"
     url = BASE_URL + folder
     body = (ROOT / "src" / language["folder"] / f"{source}.html").read_text()
+    if source in GUIDES:  # Signed and dated, under the first paragraph.
+        year, month, day = GUIDES[source].split("-")
+        date = words["date"].format(day=int(day), month=words["months"][int(month) - 1], year=year)
+        body = body.replace("</p>", f'</p>\n<p class="byline">{words["by"].replace("{date}", f'<time datetime="{GUIDES[source]}">{date}</time>')}</p>', 1)
     if crumb:
         body = (f'<main id="main" class="doc wrap{" tool" if source in TOOLS else " guide" if source in GUIDES else ""}">\n<nav class="breadcrumb" aria-label="{words["breadcrumb"]}"><a href="{home}">{NAME}</a> '
-                f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{crumb}</h1>\n{body}\n</main>{"\n" + dialog(words) if source in TIMERS else ""}')
+                f'<span aria-hidden="true">›</span> <span aria-current="page">{crumb}</span></nav>\n<h1>{words["h1"].get(source, crumb)}</h1>\n{body}\n</main>{"\n" + dialog(words) if source in TIMERS else ""}')
     banner = f'\n  <meta name="apple-itunes-app" content="app-id={APP_STORE_ID}">' if APP_STORE_ID else ""
     graph = timer_schema(language, url, title, description, crumb) if source in TOOLS else guide_schema(language, url, title, description, crumb, GUIDES[source]) if source in GUIDES else None if crumb else schema(language)
     data = f'\n  <script type="application/ld+json">{json.dumps(graph, ensure_ascii=False)}</script>' if graph else ""
@@ -379,7 +400,7 @@ def page(language, source, path, title, description, crumb):
         def shown(other):
             return f'<span>{other["label"]}</span><abbr>{other["code"].upper()}</abbr>' if short else other["label"]
         def kind(other):
-            return f' class="chip lang" aria-label="{other["label"]}"' if short else ""
+            return f' class="chip lang" aria-label="{other["code"].upper()}, {other["label"]}"' if short else ""
         return "".join(f'<a{kind(other)} href="{up + other["folder"] + twin or "./"}" lang="{other["code"]}" hreflang="{other["code"]}">{shown(other)}</a>'
                        for other, twin in twins if other is not language)
 
@@ -447,6 +468,7 @@ def page(language, source, path, title, description, crumb):
     def chips(*names):
         return "".join(f'<a class="chip" href="{back}{p[1]}">{p[4]}</a>' for p in language["pages"] if p[0] in names and p[0] != source)
     timers = chips(*TIMERS)
+    values |= {"guides": chips("disques", *GUIDES), "care": words["care"], "what_is": words["what_is"]}
     values |= {"arrow": ARROW, "plates": plates(words), "loads_kg": loads(words, "kg"), "loads_lb": loads(words, "lb")}
     values |= {"timers": timers, "setup": setup(words, source) if source in TIMERS else "",
                "others": f'<h2>{words["other_timers"]}</h2>\n<p class="others">{chips(*TOOLS, *GUIDES)}</p>\n<p>{words["others_say"]} <a href="{home}">{words["see_app"]}</a></p>'}
@@ -469,6 +491,15 @@ not_found = (ROOT / "src" / "404.html").read_text()
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n")
 
 
+# How to link to a tool already set. The French pages take the same names.
+LINKS = f"""The tools read their settings from the address, and need JavaScript to show a result:
+
+- [Tabata, 40 s of work, 20 s of rest, 8 rounds]({BASE_URL}tabata-timer/?work=40&rest=20&rounds=8): `work` and `rest` from 5 to 300 seconds, `rounds` from 1 to 40.
+- [EMOM, 10 rounds of 60 s]({BASE_URL}emom-timer/?rounds=10&every=60): `rounds` from 1 to 60, `every` from 15 to 300 seconds.
+- [AMRAP, 12 minutes]({BASE_URL}amrap-timer/?minutes=12): `minutes` from 1 to 60.
+- [Plates for 225 lb on a 45 lb bar]({BASE_URL}plate-calculator/?unit=lb&weight=225&bar=45): `unit` is `lb` or `kg` and should always be given, `weight` is the total with the bar, `without=45-35` leaves plates out."""
+
+
 def llms():
     """llms.txt: what the site holds, in plain Markdown, for the assistants that read it. In English, with the French pages listed."""
     def entries(language, wanted):
@@ -477,11 +508,11 @@ def llms():
     parts = [f"# {NAME}", f"> {first['pages'][0][3]}",
              f"{NAME} is made by Wibeset, in Canada. " + ("It is on the App Store." if APP_STORE_ID else "It is coming soon to the App Store.") +
              f" People log {TRIAL} sessions to try everything, then it is a single purchase, never a subscription. No account, no server, no ads.",
-             "## Free tools\n\n" + entries(first, lambda s: s in TOOLS), "## Guides\n\n" + entries(first, lambda s: s in GUIDES),
+             "## Free tools\n\n" + entries(first, lambda s: s in TOOLS), "## Settings in the address\n\n" + LINKS, "## Guides\n\n" + entries(first, lambda s: s in GUIDES),
              "## The app\n\n" + entries(first, lambda s: s not in TOOLS and s not in GUIDES),
              "## Questions about the app\n\n" + "\n\n".join(f"### {q}\n\n{a}" for q, a in first["faq"])]
     parts += [f"## {other['label']}\n\n" + entries(other, lambda s: True) for other in others]
-    return "\n\n".join(parts).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL)).replace("screens on this page", "screens on the site") + "\n"
+    return "\n\n".join(parts).replace("{{name}}", NAME).replace("{{trial}}", str(TRIAL)) + "\n"
 
 
 (ROOT / "llms.txt").write_text(llms())

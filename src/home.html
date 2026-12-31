@@ -13,6 +13,7 @@
 
     <section class="wrap tout">
       <h1>Your routine from A&nbsp;to&nbsp;Z, or just “legs”. A workout journal for iPhone.</h1>
+      <p>{{what_is}}</p>
       {{cta}}
     </section>
 
@@ -44,7 +45,7 @@
       <div class="head"><h2 id="app-h">From the first block to the month in review</h2><p>You plan your session, do it with the timer, log your weights. Your month fills itself in.</p></div>
       <div class="diptych">
         <div class="slides"><div class="slide on"><h3>Build your routines, from A to Z</h3><p>Strength, Tabata, AMRAP, EMOM: mix the blocks, change their order, save. The length adds up as you build.</p></div><div class="slide"><h3>A timer you can read from afar</h3><p>Coral, you work. Black, you rest. You can follow it from across the living room, by voice or with sounds.</p></div><div class="slide"><h3>Your bar, already worked out</h3><p>Your last weight and the plates to load, drawn for you. Your records are kept, in kilograms or pounds.</p></div><div class="slide"><h3>Your month at a glance</h3><p>Every session makes its day bigger, small ones and big ones alike. The next milestone is always in sight.</p></div></div>
-        <div class="media"><div class="shot builder on"><img src="{{up}}assets/screens/builder.webp" width="750" height="1631" alt="Building a leg day routine in 4 blocks: warm-up, back squat, Tabata and cool-down" loading="lazy"></div><div class="shot tabata"><img src="{{up}}assets/screens/tabata.webp" width="750" height="1631" alt="A Tabata under way: 17 seconds of effort left, round 5 of 8" loading="lazy"></div><div class="shot strength"><img src="{{up}}assets/screens/strength.webp" width="750" height="1631" alt="Back squat at 80 kg, with the plates to load on the bar" loading="lazy"></div><div class="shot progress"><img src="{{up}}assets/screens/progress.webp" width="750" height="1631" alt="The month of December: 21 sessions and their calendar" loading="lazy"></div>
+        <div class="media"><div class="shot builder on"><img src="{{up}}assets/screens/builder.webp" srcset="{{up}}assets/screens/builder-small.webp 480w, {{up}}assets/screens/builder.webp 750w" sizes="(max-width: 860px) 54vw, 25vw" width="750" height="1631" alt="Building a leg day routine in 4 blocks: warm-up, back squat, Tabata and cool-down" loading="lazy"></div><div class="shot tabata"><img src="{{up}}assets/screens/tabata.webp" srcset="{{up}}assets/screens/tabata-small.webp 480w, {{up}}assets/screens/tabata.webp 750w" sizes="(max-width: 860px) 54vw, 25vw" width="750" height="1631" alt="A Tabata under way: 17 seconds of effort left, round 5 of 8" loading="lazy"></div><div class="shot strength"><img src="{{up}}assets/screens/strength.webp" srcset="{{up}}assets/screens/strength-small.webp 480w, {{up}}assets/screens/strength.webp 750w" sizes="(max-width: 860px) 54vw, 25vw" width="750" height="1631" alt="Back squat at 80 kg, with the plates to load on the bar" loading="lazy"></div><div class="shot progress"><img src="{{up}}assets/screens/progress.webp" srcset="{{up}}assets/screens/progress-small.webp 480w, {{up}}assets/screens/progress.webp 750w" sizes="(max-width: 860px) 54vw, 25vw" width="750" height="1631" alt="The month of December: 21 sessions and their calendar" loading="lazy"></div>
           <button type="button" class="round" id="show-pause" aria-label="Pause the carousel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M9 6v12M15 6v12"/><path class="p2" d="M9 6.5v11l9-5.5z"/></svg></button>
           <div class="dots"><button type="button" aria-label="Build your routines, from A to Z" aria-current=true><i></i></button><button type="button" aria-label="A timer you can read from afar"><i></i></button><button type="button" aria-label="Your bar, already worked out"><i></i></button><button type="button" aria-label="Your month at a glance"><i></i></button></div></div>
       </div>
@@ -53,6 +54,7 @@
 {{formats}}
       </ul>
       <p class="try-them"><span>Use them here, free</span>{{timers}}</p>
+      <p class="try-them"><span>To help you choose and load up</span>{{guides}}</p>
       <div class="head sub"><h2>26 exercises, plus your own</h2><p>Pick from the list as you build your routine. One missing? Type its name, that’s all.</p></div>
       {{exercises}}
       <div class="next"><p>Your next session starts here.</p>{{cta}}</div>

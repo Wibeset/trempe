@@ -108,6 +108,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .round .p2, .round[aria-pressed="true"] .p1 { display: none; }
 .round[aria-pressed="true"] .p2 { display: inline; fill: currentColor; }
 .tout { display: flex; flex-direction: column; align-items: center; gap: 32px; padding-block: clamp(80px, 10vw, 150px); text-align: center; }
+.tout p { max-width: 34em; text-wrap: balance; }
 .tout h1 { max-width: 15.5em; font: 400 clamp(42px, 5.2vw, 80px)/1.06 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 .block { padding-bottom: clamp(88px, 10vw, 152px); }
 .label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin-bottom: 28px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
@@ -304,9 +305,9 @@ body[data-tone="white"] .foot { --fg: var(--ink); }
 .tool > .setup { grid-area: 1 / 2 / span 60 / 3; position: sticky; top: 64px; margin-top: 0; }
 }
 .plates > label { display: block; margin-top: 20px; font-size: 16px; }
-.plates > .tabs:first-child { margin-top: 0; }
+.setup.plates > noscript + .tabs { margin-top: 0; }
 .weight { display: flex; align-items: center; gap: 8px; }
-.weight input { flex: 1; min-width: 0; width: 100%; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 900 min(23cqw, 128px)/1.1 var(--black); letter-spacing: -0.045em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
+.weight input { flex: 1; min-width: 0; width: 100%; height: 1.1em; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: 900 calc(min(23cqw, 128px) * 3 / var(--n, 3))/1.1 var(--black); letter-spacing: -0.045em; text-align: center; appearance: textfield; -moz-appearance: textfield; }
 .weight input::-webkit-inner-spin-button, .weight input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .weight button { flex: none; width: 52px; height: 52px; padding: 0; border: 0; background: rgb(11 11 12 / 0.12); font-size: 26px; line-height: 1; transition: background-color 0.3s ease, color 0.3s ease; }
 .weight button:hover { background: var(--ink); color: #fff; }
@@ -338,6 +339,11 @@ body[data-tone="white"] .foot { --fg: var(--ink); }
 .sessions h2 { margin-top: 0; }
 .sessions p, .sessions ul { margin-top: 14px; }
 .sessions ul { padding-left: 22px; list-style: disc; }
+.moves em { font-style: normal; font-weight: 600; }
+.doc .moves li + li { margin-top: 10px; }
+.byline { font-size: 16px; opacity: 0.72; }
+.rack + .tabs { min-height: 28px; }
+.setup noscript p { margin-bottom: 16px; font-weight: 600; }
 #t-end .soon { background: var(--flood); }
 .others, .try-them { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 6px; }
 .try-them { margin-top: 28px; }
@@ -408,6 +414,13 @@ html { scroll-padding-top: 88px; }
 .note { max-width: none; padding: 0 0 18px; }
 .foot-top { grid-template-columns: 1fr 1fr; }
 .sessions article { grid-template-columns: minmax(0, 1fr); }
+.versus { display: block; min-width: 0 !important; }
+.versus :is(thead, tbody) { display: block; }
+.versus tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 12px; padding-block: 12px; border-bottom: 1px solid rgb(11 11 12 / 0.2); }
+.versus thead tr { border-color: var(--ink); }
+.versus :is(th, td) { padding: 0 !important; border: 0 !important; }
+.versus thead td { display: none; }
+.versus tbody th { grid-column: 1 / -1; margin-bottom: 4px; }
 .sessions img { aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 0; }
 .foot-top > div { grid-column: 1 / -1; }
 }
@@ -425,6 +438,11 @@ html { scroll-padding-top: 88px; }
 .build, .log { padding: 16px; }
 #blocks li { gap: 8px; }
 #blocks strong { font-size: 16px; line-height: 1.2; }
+}
+@media (max-width: 350px) {
+.top { gap: 4px 6px; }
+.top nav { gap: 4px; }
+.top .chip, .top .pill.small, .top .soon.small { padding: 0 6px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
 html { scroll-behavior: auto; }
@@ -447,14 +465,14 @@ html { scroll-behavior: auto; }
   <meta property="og:image:alt" content="Your routine from A to Z. Or just “legs”.">
   <meta name="twitter:card" content="summary_large_image">
   <script>document.documentElement.classList.add("js")</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://trempeapp.com/amrap-emom-or-tabata/#article", "headline": "AMRAP, EMOM or Tabata?", "description": "AMRAP, EMOM and Tabata compared: length, rest, intensity and who each one suits. With a short session of each to try, and its free timer.", "url": "https://trempeapp.com/amrap-emom-or-tabata/", "mainEntityOfPage": "https://trempeapp.com/amrap-emom-or-tabata/", "inLanguage": "en", "datePublished": "2026-12-30", "image": "https://trempeapp.com/assets/og.png", "author": {"@id": "https://trempeapp.com/#organization"}, "publisher": {"@id": "https://trempeapp.com/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trempé", "item": "https://trempeapp.com/"}, {"@type": "ListItem", "position": 2, "name": "AMRAP, EMOM or Tabata?", "item": "https://trempeapp.com/amrap-emom-or-tabata/"}]}, {"@type": "Organization", "@id": "https://trempeapp.com/#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": "hello@wibeset.ca"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "@id": "https://trempeapp.com/amrap-emom-or-tabata/#article", "headline": "AMRAP, EMOM or Tabata?", "description": "AMRAP, EMOM and Tabata compared: length, rest, intensity and who each one suits. With a short session of each to try, and its free timer.", "url": "https://trempeapp.com/amrap-emom-or-tabata/", "mainEntityOfPage": "https://trempeapp.com/amrap-emom-or-tabata/", "inLanguage": "en", "datePublished": "2026-12-30", "dateModified": "2026-12-30", "image": "https://trempeapp.com/assets/og.png", "author": {"@id": "https://wibeset.ca/#organization"}, "publisher": {"@id": "https://wibeset.ca/#organization"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Trempé", "item": "https://trempeapp.com/"}, {"@type": "ListItem", "position": 2, "name": "AMRAP, EMOM or Tabata?", "item": "https://trempeapp.com/amrap-emom-or-tabata/"}]}, {"@type": "Organization", "@id": "https://wibeset.ca/#organization", "name": "Wibeset", "url": "https://wibeset.ca", "email": "hello@wibeset.ca", "logo": "https://wibeset.ca/android-chrome-512x512.png", "sameAs": ["https://github.com/Wibeset"]}]}</script>
 </head>
 <body data-tone="white">
   <a class="skip" href="#main">Skip to content</a>
   <header class="top">
     <nav aria-label="Sections"><a class="chip" href="../#toi">All in or easy</a><a class="chip" href="../#app">The app</a></nav>
     <p class="news"><a class="mini" href="../" tabindex="-1" aria-hidden="true">Trempé</a><span>Workout journal for iPhone</span></p>
-    <nav aria-label="Help"><a class="chip" href="../#routines">Routines</a><a class="chip" href="../#questions">Questions</a><a class="chip lang" aria-label="Français" href="../fr/amrap-emom-ou-tabata/" lang="fr" hreflang="fr"><span>Français</span><abbr>FR</abbr></a><span class="soon small">Coming soon</span></nav>
+    <nav aria-label="Help"><a class="chip" href="../#routines">Routines</a><a class="chip" href="../#questions">Questions</a><a class="chip lang" aria-label="FR, Français" href="../fr/amrap-emom-ou-tabata/" lang="fr" hreflang="fr"><span>Français</span><abbr>FR</abbr></a><span class="soon small">Coming soon</span></nav>
   </header>
   <a class="mark" href="../" aria-label="Trempé, home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5292 664" aria-hidden="true"><path style="--i:0" d="M219 664L219 290L0 290L0 148L623 148L623 290L404 290L404 664Z"/><path style="--i:1" d="M936 664L936 148L1383 148Q1440 148 1479 172Q1518 196 1537 235Q1557 274 1557 319Q1557 370 1534 411Q1511 451 1467 475L1569 664L1359 664L1281 502L1121 502L1121 664ZM1121 374L1317 374Q1338 374 1353 362Q1367 348 1367 325Q1367 309 1360 298Q1353 287 1343 282Q1332 276 1317 276L1121 276Z"/><path style="--i:2" d="M1881 664L1881 148L2432 148L2432 276L2067 276L2067 343L2382 343L2382 464L2067 464L2067 536L2438 536L2438 664Z"/><path style="--i:3" d="M2750 664L2750 148L3041 148L3105 337Q3111 352 3117 374Q3123 394 3129 415Q3134 435 3138 450L3143 450Q3147 436 3153 416Q3158 397 3165 376Q3171 354 3177 337L3241 148L3523 148L3523 664L3338 664L3338 439Q3338 420 3338 398Q3338 375 3339 353Q3340 332 3340 316L3334 316Q3329 333 3322 356Q3314 379 3308 401Q3300 423 3294 439L3213 664L3049 664L2968 439Q2960 415 2952 392Q2944 368 2938 348Q2932 328 2928 316L2922 316Q2923 328 2924 348Q2924 368 2924 392Q2924 415 2924 439L2924 664Z"/><path style="--i:4" d="M3835 664L3835 148L4250 148Q4301 148 4340 171Q4379 194 4401 235Q4422 275 4422 328Q4422 383 4401 424Q4378 466 4339 488Q4300 511 4250 511L4020 511L4020 664ZM4020 382L4198 382Q4227 382 4241 369Q4254 356 4254 329Q4254 311 4248 300Q4242 288 4230 282Q4217 276 4198 276L4020 276Z"/><path style="--i:5" d="M4735 664L4735 148L5286 148L5286 276L4921 276L4921 343L5236 343L5236 464L4921 464L4921 536L5292 536L5292 664ZM4921 100L5007 0L5188 0L5188 4L5055 100Z"/></svg></a>
 
@@ -462,33 +480,36 @@ html { scroll-behavior: auto; }
 <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Trempé</a> <span aria-hidden="true">›</span> <span aria-current="page">AMRAP, EMOM or Tabata?</span></nav>
 <h1>AMRAP, EMOM or Tabata?</h1>
 <p class="lede">Short on time and ready to go all out: Tabata. Always starting too fast: EMOM. Happier at your own pace: AMRAP.</p>
+<p class="byline">By <a href="https://wibeset.ca">Wibeset</a>, makers of Trempé. Published <time datetime="2026-12-30">December 30, 2026</time>.</p>
 
 <h2>The three at a glance</h2>
-<div class="table" tabindex="0" role="region" aria-label="The three formats compared"><table>
-  <thead><tr><td></td><th scope="col">Tabata</th><th scope="col">EMOM</th><th scope="col">AMRAP</th></tr></thead>
-  <tbody>
-    <tr><th scope="row">The idea</th><td>20 s of work, 10 s of rest, 8 times</td><td>One effort at the top of every minute</td><td>As many rounds as possible before time runs out</td></tr>
-    <tr><th scope="row">Usual length</th><td>4 minutes</td><td>10 to 20 minutes</td><td>5 to 20 minutes</td></tr>
-    <tr><th scope="row">Rest</th><td>Fixed and very short</td><td>Whatever is left of the minute</td><td>When you need it</td></tr>
-    <tr><th scope="row">Intensity</th><td>All out</td><td>Steady</td><td>A pace you can hold</td></tr>
-    <tr><th scope="row">What you write down</th><td>Rounds finished</td><td>Reps per minute</td><td>Your number of rounds</td></tr>
+<div class="table" tabindex="0" role="region" aria-label="The three formats compared"><table class="versus" role="table">
+  <thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Tabata</th><th scope="col" role="columnheader">EMOM</th><th scope="col" role="columnheader">AMRAP</th></tr></thead>
+  <tbody role="rowgroup">
+    <tr role="row"><th scope="row" role="rowheader">The idea</th><td role="cell">20 s of work, 10 s of rest, 8 times</td><td role="cell">One effort at the top of every minute</td><td role="cell">As many rounds as possible before time runs out</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Usual length</th><td role="cell">4 minutes</td><td role="cell">10 to 20 minutes</td><td role="cell">5 to 20 minutes</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Rest</th><td role="cell">Fixed and very short</td><td role="cell">Whatever is left of the minute</td><td role="cell">When you need it</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">Intensity</th><td role="cell">All out</td><td role="cell">Steady</td><td role="cell">A pace you can hold</td></tr>
+    <tr role="row"><th scope="row" role="rowheader">What you write down</th><td role="cell">Rounds finished</td><td role="cell">Reps per minute</td><td role="cell">Your number of rounds</td></tr>
   </tbody>
 </table></div>
 
 <h2>Choose Tabata if you have four minutes</h2>
-<p>The clock decides everything: push for 20 seconds, breathe for 10. Pick simple moves you can do well when you are out of breath, such as squats or high knees. Go fast enough that you can’t chat.</p>
-<p><strong>To try it:</strong> four rounds, alternating squats and plank. Too hard? Do fewer rounds.</p>
+<p>A Tabata is eight efforts of 20 seconds, with 10 seconds of rest in between. The clock decides everything: push for 20 seconds, breathe for 10. Pick simple moves you can do well when you are out of breath, such as squats or high knees. Go fast enough that you can’t chat.</p>
+<p><strong>To try it:</strong> four rounds, alternating squats and <a href="../no-equipment-workouts/">plank</a>. Too hard? Do fewer rounds.</p>
 <p><a class="pill" href="../tabata-timer/?work=20&amp;rest=10&amp;rounds=4">Open this Tabata<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
 
 <h2>Choose EMOM if you start too fast</h2>
-<p>The rests are already planned. You do your reps as soon as the minute starts, then rest until the next one. Keep at least 15 seconds of rest per minute. It is also the easiest of the three to do with weights, because you work in small sets.</p>
+<p>EMOM stands for “every minute on the minute”: one effort at the top of each minute. So the rests are already planned. You do your reps as soon as the minute starts, then rest until the next one. Keep at least 15 seconds of rest per minute. It is also the easiest of the three to do with weights, because you work in small sets.</p>
 <p><strong>To try it:</strong> six minutes, alternating 8 squats and 5 push-ups. Too hard? Drop some reps, keep the minutes.</p>
 <p><a class="pill" href="../emom-timer/?rounds=6&amp;every=60">Open this EMOM<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
 
 <h2>Choose AMRAP if you like your own pace</h2>
-<p>You repeat a short list of exercises and count your rounds. Nobody tells you when to rest. Your number of rounds gives you something to beat next time.</p>
+<p>AMRAP stands for “as many rounds as possible” in a fixed time. You repeat a short list of exercises and count your rounds. Nobody tells you when to rest. Your number of rounds gives you something to beat next time.</p>
 <p><strong>To try it:</strong> five minutes of 8 squats and 5 push-ups, over and over. Too hard? Do fewer reps per round.</p>
 <p><a class="pill" href="../amrap-timer/?minutes=5">Open this AMRAP<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
+
+<p>Warm up for a few minutes first. If you have an injury or a health condition, talk to a health professional. Stop if a move hurts.</p>
 
 <h2>Common questions</h2>
 <h3>Which one is best for beginners?</h3>
@@ -498,13 +519,13 @@ html { scroll-behavior: auto; }
 <h3>Can I combine them?</h3>
 <p>Yes. For example, an EMOM with weights while you are fresh, then a Tabata to finish. Rest a few minutes in between.</p>
 <h3>How many times a week?</h3>
-<p>One or two Tabatas a week is enough. An EMOM or an AMRAP can come back two or three times. Leave a day after a hard session.</p>
+<p>We suggest one or two Tabata sessions a week, with one or two Tabatas in each. An EMOM or an AMRAP can come back two or three times. Leave a day after a hard session.</p>
 <h3>What about For time?</h3>
 <p>It is the opposite of AMRAP: the work is fixed and you try to finish it fast. Choose it if you like beating your time.</p>
 
 <h2>Also free</h2>
 <p class="others"><a class="chip" href="../tabata-timer/">Tabata timer</a><a class="chip" href="../emom-timer/">EMOM timer</a><a class="chip" href="../amrap-timer/">AMRAP timer</a><a class="chip" href="../no-equipment-workouts/">No-equipment workouts</a><a class="chip" href="../plate-calculator/">Plate calculator</a></p>
-<p>These tools come from Trempé, a workout journal for iPhone. In the app, you chain the timers in one routine, the screen shows the plates to load, and every session is logged. <a href="../">See the app</a></p>
+<p>These tools come from Trempé, a workout journal for iPhone. In the app, you chain the timers in one routine, the screen shows the plates to load, and every session is logged. <a href="../">See the Trempé workout journal</a></p>
 
 </main>
 

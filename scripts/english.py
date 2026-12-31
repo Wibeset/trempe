@@ -55,7 +55,15 @@ WORDS = {
     "units": (("lb", "Pounds"), ("kg", "Kilos")),
     "load": ("Total", "On each side"),
     "point": ".",
-    "see_app": "See the app",
+    "care": "Warm up for a few minutes first. If you have an injury or a health condition, talk to a health professional. Stop if a move hurts.",
+    "what_is": "{{name}} is a workout journal and routine builder for iPhone, made by Wibeset, in Québec, Canada. {{trial}} sessions to try everything, then a single purchase, no subscription.",
+    "by": "By <a href=\"https://wibeset.ca\">Wibeset</a>, makers of {{name}}. Published {date}.",
+    "months": "January February March April May June July August September October November December".split(),
+    "date": "{month} {day}, {year}",
+    "colon": ": ",
+    "no_script": "Turn on JavaScript in your browser to use this tool.",
+    "h1": {},
+    "see_app": "See the {{name}} workout journal",
     "start": "Start the timer",
     "length": "Length",
     "timer": "Timer",
@@ -87,7 +95,7 @@ FAQ = [
     ("Is my data private?", "Yes. There’s no account, no server and no advertising. Your journal is saved on your iPhone and we never receive it."),
     ("What if I change iPhones?", "{{name}} doesn’t sync with iCloud at the moment. Your journal is part of your iPhone’s backup and comes back when you restore it."),
     ("Can I get my data out?", "Yes, at any time. The journal exports to a CSV file, which opens in Numbers or Excel."),
-    ("Which devices does it run on, and in what language?", "On iPhone, with iOS 18 or later. The app will be available in English and French at launch. The screens on this page show the French version."),
+    ("Which devices does it run on, and in what language?", "On iPhone, with iOS 18 or later. The app will be available in English and French at launch. The screens on the home page show the French version."),
 ]
 
 # Poster and filters are shared with the French: name, length, exercises.

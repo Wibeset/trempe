@@ -44,7 +44,8 @@
     const plates = side < 0 ? [] : load(side, kind.plates.filter((plate) => !without.has(plate)).map((plate) => plate * 100)).map((plate) => plate / 100);
     const real = empty + 2 * plates.reduce((sum, plate) => sum + plate, 0);
     $("#p-side").textContent = side < 0 ? T.light : plates.length ? plates.map(number).join(" + ") : T.alone;
-    $("#p-each").textContent = plates.length ? T.side : "";
+    $("#p-each").textContent = plates.length ? `${unit} ${T.side}` : "";
+    weight.style.setProperty("--n", Math.max(3, weight.value.length)); // Long numbers get smaller.
     const other = unit === "kg" ? `${number(Math.round(real * PER_KG * 10) / 10)} lb` : `${number(Math.round(real / PER_KG * 10) / 10)} kg`;
     $("#p-note").textContent = side < 0 ? "" : `${Math.abs(real - total) > 0.001 ? `${T.near(`${number(real)} ${unit}`)} ` : ""}${T.same(other)}`;
     const heaviest = kind.plates[0], picture = $("#p-bar-picture");
@@ -74,6 +75,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = number(plate);
+      button.setAttribute("aria-label", `${number(plate)} ${unit}`);
       button.setAttribute("aria-pressed", String(!without.has(plate)));
       button.addEventListener("click", () => {
         if (!without.delete(plate)) without.add(plate);

@@ -59,7 +59,8 @@ and one colour: coral, with black, white and gray.
   `BARS` in `build.py` writes the tables of usual loads.
 - **The guides** (`choisir`, `sans-materiel`) are listed in `GUIDES` with their publication day. Their sessions follow
   `RoutineLibrary.swift` and `FormatGuide.swift`, and their buttons open a timer already set.
-- **`llms.txt`** is written by the build from the pages' titles, their descriptions and the FAQ.
+- **`llms.txt`** is written by the build from the pages' titles, their descriptions, the FAQ and `LINKS`, the tools' settings.
+- The screens have a `-small` twin, 480 pixels wide, for phones: `cwebp -q 82 -resize 480 0 builder.webp -o builder-small.webp`.
 - **« Lancer un vrai Tabata »** starts four minutes which follow the clock, beep, and keep the screen on where
   the browser allows it.
 - The routines come from the app's `RoutineLibrary.swift`: keep `ROUTINES` in `build.py` in step.
